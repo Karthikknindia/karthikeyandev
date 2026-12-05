@@ -337,7 +337,7 @@ export function HeroSection({ onSelectDownload }: HeroSectionProps) {
                     href="/#websites"
                     className="text-violet-500 hover:underline"
                   >
-                    View all →
+                    View both →
                   </Link>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

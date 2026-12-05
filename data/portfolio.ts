@@ -550,41 +550,6 @@ export const websites: WebsiteProject[] = [
         "bg-gradient-to-r from-red-600 to-blue-600 text-white hover:brightness-110 shadow-lg shadow-red-600/25",
     },
   },
-  {
-    slug: "karthikeyan-resume",
-    order: "03",
-    name: "Karthikeyan Resume",
-    url: "https://karthikeyanresume.netlify.app/",
-    displayDomain: "karthikeyanresume.netlify.app",
-    category: "Developer Resume & Portfolio",
-    tagline: "Full-Stack Engineering, Experience & Career Work.",
-    shortDescription:
-      "My dedicated developer resume and comprehensive work portfolio covering 4+ years of full-stack engineering across Angular, .NET Core, Electron desktop apps, and AI integrations.",
-    detailedDescription:
-      "Built as a central career profile for recruiters, clients, and collaborators, Karthikeyan Resume brings together my professional experience at ISCISTECH and Froze Communication, enterprise web and Windows desktop software projects, technical skills, education, certifications, and direct contact links.",
-    features: [
-      "Profile summary covering 4+ years of enterprise & full-stack delivery",
-      "Work history at ISCISTECH (Desktop/AI) & Froze Communication (Full Stack)",
-      "Enterprise projects: HR desktop app, Network Monitor, Cinema Booking & Interview Platform",
-      "Full stack matrix: Angular, React, ASP.NET Core, Electron, Gemini AI & SQL Server",
-      "Education timeline, AWS/DevOps & .NET certifications, and downloadable CV",
-      "Direct outreach links across GitHub, LinkedIn, Email, and Phone",
-    ],
-    logo: "/websites/resume-avatar.jpg",
-    desktopScreenshot: "/websites/resume-desktop.png",
-    mobileScreenshot: "/websites/resume-mobile.png",
-    techStack: ["Angular", "React", ".NET Core", "Electron", "Responsive UI"],
-    theme: {
-      accentHex: "#3B82F6",
-      secondaryHex: "#6366F1",
-      badgeClass:
-        "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
-      glowClass: "from-blue-600/25 via-indigo-500/20 to-cyan-500/20",
-      gradientClass: "from-blue-500 via-indigo-500 to-cyan-400",
-      buttonClass:
-        "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:brightness-110 shadow-lg shadow-blue-600/25",
-    },
-  },
 ];
 
 export function getAppBySlug(slug: string): MobileAppProject | undefined {
