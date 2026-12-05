@@ -95,7 +95,8 @@ export const developerConfig = {
   heroHeading: "I Build Digital Experiences That Make Everyday Life Better.",
   heroDescription:
     "From intelligent AI-powered assistants and personal finance tools to entertainment platforms and everyday utilities, I design and develop digital products that solve real-world problems.",
-  profilePhoto: "", // e.g. "/avatar.jpg" (placed inside public/)
+  profilePhoto: "/websites/resume-avatar.jpg", // e.g. "/avatar.jpg" (placed inside public/)
+  resumeUrl: "https://karthikeyanresume.netlify.app/",
   aboutParagraphs: [
     "I am a passionate software developer focused on building practical, user-friendly digital products. I enjoy transforming real-world problems into meaningful software solutions, ranging from mobile applications and AI-powered tools to modern websites and productivity platforms.",
     "My goal is to create technology that is not only functional but also intuitive, visually engaging, and genuinely useful in everyday life.",
@@ -547,6 +548,41 @@ export const websites: WebsiteProject[] = [
       gradientClass: "from-red-500 via-rose-500 to-blue-500",
       buttonClass:
         "bg-gradient-to-r from-red-600 to-blue-600 text-white hover:brightness-110 shadow-lg shadow-red-600/25",
+    },
+  },
+  {
+    slug: "karthikeyan-resume",
+    order: "03",
+    name: "Karthikeyan Resume",
+    url: "https://karthikeyanresume.netlify.app/",
+    displayDomain: "karthikeyanresume.netlify.app",
+    category: "Developer Resume & Portfolio",
+    tagline: "Full-Stack Engineering, Experience & Career Work.",
+    shortDescription:
+      "My dedicated developer resume and comprehensive work portfolio covering 4+ years of full-stack engineering across Angular, .NET Core, Electron desktop apps, and AI integrations.",
+    detailedDescription:
+      "Built as a central career profile for recruiters, clients, and collaborators, Karthikeyan Resume brings together my professional experience at ISCISTECH and Froze Communication, enterprise web and Windows desktop software projects, technical skills, education, certifications, and direct contact links.",
+    features: [
+      "Profile summary covering 4+ years of enterprise & full-stack delivery",
+      "Work history at ISCISTECH (Desktop/AI) & Froze Communication (Full Stack)",
+      "Enterprise projects: HR desktop app, Network Monitor, Cinema Booking & Interview Platform",
+      "Full stack matrix: Angular, React, ASP.NET Core, Electron, Gemini AI & SQL Server",
+      "Education timeline, AWS/DevOps & .NET certifications, and downloadable CV",
+      "Direct outreach links across GitHub, LinkedIn, Email, and Phone",
+    ],
+    logo: "/websites/resume-avatar.jpg",
+    desktopScreenshot: "/websites/resume-desktop.png",
+    mobileScreenshot: "/websites/resume-mobile.png",
+    techStack: ["Angular", "React", ".NET Core", "Electron", "Responsive UI"],
+    theme: {
+      accentHex: "#3B82F6",
+      secondaryHex: "#6366F1",
+      badgeClass:
+        "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
+      glowClass: "from-blue-600/25 via-indigo-500/20 to-cyan-500/20",
+      gradientClass: "from-blue-500 via-indigo-500 to-cyan-400",
+      buttonClass:
+        "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:brightness-110 shadow-lg shadow-blue-600/25",
     },
   },
 ];

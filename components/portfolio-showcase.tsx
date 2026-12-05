@@ -586,10 +586,10 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
                               />
                             </div>
                             <div className="min-w-0">
-                              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white truncate">
+                              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
                                 {site.name}
                               </h3>
-                              <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate">
+                              <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                                 {site.tagline}
                               </p>
                             </div>

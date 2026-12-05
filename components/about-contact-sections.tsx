@@ -170,6 +170,36 @@ export function AboutContactSections() {
                 <p key={i}>{paragraph}</p>
               ))}
             </div>
+
+            {developerConfig.resumeUrl && (
+              <a
+                href={developerConfig.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-6 flex items-center gap-3.5 rounded-2xl border border-blue-500/25 bg-gradient-to-r from-blue-500/8 via-indigo-500/8 to-cyan-500/8 p-3.5 hover:border-blue-500/45 transition-all"
+              >
+                <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl border border-black/10 dark:border-white/15 bg-zinc-950 shadow-sm">
+                  <Image
+                    src="/websites/resume-desktop.png"
+                    alt="Karthikeyan Resume preview"
+                    fill
+                    className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-500">
+                    Full Developer Resume
+                  </div>
+                  <div className="truncate text-sm font-bold text-zinc-950 dark:text-white group-hover:text-blue-500 transition-colors">
+                    Explore Everything I&apos;ve Built
+                  </div>
+                  <div className="truncate text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                    karthikeyanresume.netlify.app
+                  </div>
+                </div>
+                <ExternalLink className="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-blue-500 transition-colors" />
+              </a>
+            )}
           </div>
 
           {/* Right Confirmed Technology Stack */}

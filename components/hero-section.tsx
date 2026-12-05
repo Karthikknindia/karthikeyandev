@@ -337,17 +337,22 @@ export function HeroSection({ onSelectDownload }: HeroSectionProps) {
                     href="/#websites"
                     className="text-violet-500 hover:underline"
                   >
-                    View both →
+                    View all →
                   </Link>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {websites.map((site) => (
+                  {websites.map((site, idx) => (
                     <a
                       key={site.slug}
                       href={site.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center gap-2.5 rounded-xl border border-black/8 dark:border-white/10 bg-white/80 dark:bg-zinc-950/75 p-2.5 hover:border-cyan-500/40 transition-colors"
+                      className={cn(
+                        "group flex items-center gap-2.5 rounded-xl border border-black/8 dark:border-white/10 bg-white/80 dark:bg-zinc-950/75 p-2.5 hover:border-cyan-500/40 transition-colors",
+                        websites.length % 2 === 1 && idx === websites.length - 1
+                          ? "sm:col-span-2"
+                          : ""
+                      )}
                     >
                       <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-lg bg-zinc-900 border border-white/10">
                         <Image
