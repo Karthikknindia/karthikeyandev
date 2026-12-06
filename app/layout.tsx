@@ -49,17 +49,19 @@ export const metadata: Metadata = {
     siteName: developerConfig.brandName,
     images: [
       {
-        url: "/icons/ai-life-assistant.png",
+        url: "/og-icon.png",
         width: 512,
         height: 512,
+        type: "image/png",
         alt: `${developerConfig.brandName} Preview`,
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: `${developerConfig.name} — Digital Product Studio`,
     description: developerConfig.heroDescription,
+    images: ["/og-icon.png"],
   },
 };
 
