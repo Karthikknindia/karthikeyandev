@@ -112,14 +112,14 @@ export const developerConfig = {
 
 export const confirmedTechStack: TechStackItem[] = [
   {
+    name: "Angular",
+    category: "Web",
+    verifiedIn: "Enterprise Web & Desktop Apps (Karthikeyan Resume)",
+  },
+  {
     name: "React Native",
     category: "Mobile",
     verifiedIn: "AI Life Assistant, Movie Tracker, Room Mate, WalletBook",
-  },
-  {
-    name: "Hermes JS Engine",
-    category: "Mobile",
-    verifiedIn: "All 4 Android APK builds",
   },
   {
     name: "Android SDK (API 24–36)",
