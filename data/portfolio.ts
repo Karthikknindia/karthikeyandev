@@ -80,7 +80,7 @@ export interface WebsiteProject {
 
 export interface TechStackItem {
   name: string;
-  category: "Mobile" | "Web" | "Backend & Auth" | "Platform";
+  category: "Mobile" | "Web" | "Backend & Auth" | "Platform" | "AI & ML";
   verifiedIn: string;
 }
 
@@ -142,9 +142,9 @@ export const confirmedTechStack: TechStackItem[] = [
     verifiedIn: "Studio Web Architecture",
   },
   {
-    name: "Tailwind CSS",
-    category: "Web",
-    verifiedIn: "Responsive UI Design System",
+    name: "LLMs, AI & RAG",
+    category: "AI & ML",
+    verifiedIn: "AI Life Assistant, Gemini & Custom LLM Automation",
   },
   {
     name: "Google OAuth",
