@@ -47,7 +47,7 @@ function validateUpgrade(existing: AdminApp | undefined, upload: ApkUpload) {
   if (!upload.inspection) throw new AppManagementError("Inspect the APK before publishing.");
   if (!existing) return;
   if (existing.project.packageName !== upload.inspection.packageName) throw new AppManagementError(`This file belongs to ${upload.inspection.packageName}. Choose an APK for ${existing.project.packageName}, or add it as a new application.`);
-  if (upload.inspection.versionCode <= existing.project.versionCode) throw new AppManagementError(`Increase the Android version code above ${existing.project.versionCode} before uploading an update. This APK uses ${upload.inspection.versionCode}.`);
+  if (upload.inspection.versionCode < existing.project.versionCode) throw new AppManagementError(`Use Android version code ${existing.project.versionCode} or higher. This APK uses ${upload.inspection.versionCode}; lower version codes cannot replace the live release.`);
 }
 
 export async function completeApkUpload(id: string) {

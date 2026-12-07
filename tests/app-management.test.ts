@@ -125,9 +125,28 @@ test("updates replace the live release while preserving earlier versioned downlo
   const listed = await (await request("/api/admin/apps")).json(); assert.equal(listed.apps.length, 5);
 });
 
-test("wrong package IDs, non-increasing version codes, and broken APKs cannot replace a release", async () => {
+test("the same version and code can replace an APK while preserving history and safe publish retries", async () => {
+  const replacement = apkFixture({ versionCode: 3, padding: 1024 });
+  const uploaded = await upload(replacement, revision); assert.equal(uploaded.completed.status, 200);
+  const response = await request("/api/admin/apps", { ...metadata, uploadId: uploaded.id, releaseNotes: "Replaced the APK without changing its version." });
+  assert.equal(response.status, 200, await response.clone().text());
+  const { app } = await response.json(); revision = app.revision;
+  assert.equal(app.project.version, "3.0");
+  assert.equal(app.project.versionCode, 3);
+  assert.equal(app.releases.length, 3);
+  assert.notEqual(app.releases[0].sha256, app.releases[1].sha256);
+  assert.deepEqual(Buffer.from(await (await fetch(`${origin}${app.project.apkPath}`)).arrayBuffer()), replacement);
+  assert.deepEqual(Buffer.from(await (await fetch(`${origin}/downloads/${slug}/${app.releases[1].id}.apk`)).arrayBuffer()), apkFixture({ versionCode: 3 }));
+  const retried = await request("/api/admin/apps", { ...metadata, uploadId: uploaded.id });
+  assert.equal(retried.status, 200);
+  const repeated = (await retried.json()).app;
+  assert.equal(repeated.revision, revision);
+  assert.equal(repeated.releases.length, 3);
+});
+
+test("wrong package IDs, lower version codes, and broken APKs cannot replace a release", async () => {
   const wrong = await upload(apkFixture({ packageName: "com.other.package", versionCode: 4 }), revision); assert.equal(wrong.completed.status, 400);
-  const old = await upload(apkFixture({ versionCode: 3 }), revision); assert.equal(old.completed.status, 400);
+  const old = await upload(apkFixture({ versionCode: 2 }), revision); assert.equal(old.completed.status, 400);
   const invalid = await upload(Buffer.alloc(200, 1), revision); assert.equal(invalid.completed.status, 400);
   const current = (await (await request("/api/admin/apps")).json()).apps.find((app: { project: { slug: string } }) => app.project.slug === slug);
   assert.equal(current.project.versionCode, 3);
