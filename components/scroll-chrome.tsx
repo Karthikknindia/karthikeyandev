@@ -34,7 +34,7 @@ function ScrollChromeInner() {
       <motion.div
         aria-hidden="true"
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left bg-gradient-to-r from-violet-500 via-blue-500 to-cyan-400"
+        className="fixed top-0 left-0 right-0 z-50 h-[2.5px] origin-left bg-gradient-to-r from-violet-500 via-violet-400 to-blue-400"
       />
 
       <AnimatePresence>

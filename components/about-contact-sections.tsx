@@ -75,7 +75,7 @@ export function AboutContactSections() {
       href: developerConfig.contact.whatsapp,
       icon: MessageCircle,
       external: true,
-      accent: "from-emerald-500/20 to-teal-500/20 text-emerald-500",
+      accent: "from-violet-500/20 to-indigo-500/20 text-violet-500",
     },
   ].filter(Boolean) as Array<{
     label: string;
@@ -129,15 +129,15 @@ export function AboutContactSections() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.45 }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch"
         >
           {/* Left Developer Bio Card */}
           <div className="lg:col-span-6 rounded-3xl border border-black/10 dark:border-white/10 bg-white/85 dark:bg-zinc-900/65 p-6 sm:p-8 backdrop-blur-xl">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-500">
-              About Me
+            <span className="section-index">
+              02 / Behind the pixels
             </span>
             <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 dark:text-white">
-              About the Developer
+              A curious mind.<br />A builder at heart.
             </h2>
 
             <div className="mt-6 flex items-center gap-4">
@@ -151,7 +151,7 @@ export function AboutContactSections() {
                   />
                 </div>
               ) : (
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-500 text-xl font-bold text-white shadow-lg">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-700 via-violet-600 to-blue-600 text-xl font-bold text-white shadow-lg">
                   {initials || <User className="h-7 w-7" />}
                 </div>
               )}
@@ -203,11 +203,11 @@ export function AboutContactSections() {
           </div>
 
           {/* Right Confirmed Technology Stack */}
-          <div className="lg:col-span-6 rounded-3xl border border-black/10 dark:border-white/10 bg-white/85 dark:bg-zinc-900/65 p-6 sm:p-8 backdrop-blur-xl">
+          <div className="lg:col-span-6 flex flex-col rounded-3xl border border-black/10 dark:border-white/10 bg-white/85 dark:bg-zinc-900/65 p-6 sm:p-8 backdrop-blur-xl">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-500">
-                  Verified Tooling
+                  My everyday toolkit
                 </span>
                 <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
                   Technology Stack
@@ -219,11 +219,10 @@ export function AboutContactSections() {
             </div>
 
             <p className="mt-2 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-              Technologies directly confirmed across my shipped Android APKs and
-              live web applications.
+              The tools I use to take an idea from a sketch to something you can use.
             </p>
 
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 lg:flex-1 lg:auto-rows-fr">
               {confirmedTechStack.map((tech, idx) => (
                 <motion.div
                   key={tech.name}
@@ -232,7 +231,7 @@ export function AboutContactSections() {
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.3, delay: idx * 0.04 }}
                   whileHover={{ y: -2 }}
-                  className="rounded-2xl border border-black/8 dark:border-white/8 bg-zinc-50/90 dark:bg-zinc-950/75 p-3.5 transition-colors hover:border-violet-500/35"
+                  className="rounded-2xl border border-black/8 dark:border-white/8 bg-zinc-50/90 dark:bg-zinc-950/75 p-3.5 transition-colors hover:border-violet-500/35 lg:flex lg:flex-col lg:justify-center"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-zinc-950 dark:text-white">
@@ -338,7 +337,7 @@ export function AboutContactSections() {
                 >
                   {copiedPortfolio ? (
                     <>
-                      <Check className="h-4 w-4 text-emerald-400 dark:text-emerald-600" />
+                      <Check className="h-4 w-4 text-violet-400 dark:text-violet-600" />
                       <span>Portfolio Link Copied!</span>
                     </>
                   ) : (
@@ -368,7 +367,7 @@ export function AboutContactSections() {
                     href={`https://wa.me/?text=${shareTextEncoded}%20${shareUrlEncoded}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg border border-black/8 dark:border-white/10 px-2.5 py-1 font-medium text-zinc-700 dark:text-zinc-300 hover:border-emerald-500/40 hover:text-emerald-500 transition-colors"
+                    className="rounded-lg border border-black/8 dark:border-white/10 px-2.5 py-1 font-medium text-zinc-700 dark:text-zinc-300 hover:border-violet-500/40 hover:text-violet-500 transition-colors"
                   >
                     WhatsApp
                   </a>

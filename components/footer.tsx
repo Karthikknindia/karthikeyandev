@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
 import { developerConfig, mobileApps, websites } from "@/data/portfolio";
+import { AnalyticsPreferencesButton } from "@/components/analytics-tracker";
 
 export function Footer() {
   return (
@@ -9,9 +9,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-5">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-500 text-white">
-                <Sparkles className="h-4 w-4" />
-              </span>
+              <span className="brand-mark flex h-8 w-8 items-center justify-center rounded-lg">k.</span>
               <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-white">
                 {developerConfig.brandName}
               </span>
@@ -61,12 +59,13 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-black/8 dark:border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+        <div className="footer-wordmark" aria-hidden="true">karthikeyan.</div>
+        <div className="mt-8 pt-6 border-t border-black/8 dark:border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
           <p>
             © {new Date().getFullYear()} {developerConfig.name}. All rights
             reserved.
           </p>
-          <p>Android APKs verified with SHA-256 checksums.</p>
+          <div className="flex flex-wrap justify-center items-center gap-4"><Link href="/privacy" className="hover:text-violet-500">Privacy</Link><AnalyticsPreferencesButton /><Link href="/admin" className="hover:text-violet-500">Studio admin</Link></div>
         </div>
       </div>
     </footer>

@@ -16,6 +16,7 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import type { MobileAppProject } from "@/data/portfolio";
 import { formatBytes, getApkDownloadUrl } from "@/lib/utils";
+import { trackEvent } from "@/lib/analytics-client";
 
 interface ApkDownloadModalProps {
   app: MobileAppProject | null;
@@ -211,7 +212,10 @@ function ApkDownloadModalBody({
                   <a
                     href={downloadUrl}
                     download={app.apkFileName}
-                    onClick={() => setDownloadTriggered(true)}
+                    onClick={() => {
+                      setDownloadTriggered(true);
+                      void trackEvent("download_click", { appSlug: app.slug });
+                    }}
                     className={`flex w-full items-center justify-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm sm:text-base font-semibold transition-all active:scale-[0.99] ${app.theme.buttonClass}`}
                   >
                     <Download className="h-4 w-4" />

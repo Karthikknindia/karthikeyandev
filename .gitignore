@@ -21,6 +21,8 @@ next-env.d.ts
 # Hosting & local CLI caches
 /.netlify
 /.vercel
+/.data/
+/.tmp/
 
 # Environment & credentials
 .env

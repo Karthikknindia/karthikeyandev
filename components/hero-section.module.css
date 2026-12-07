@@ -1,0 +1,80 @@
+.hero { position: relative; overflow: hidden; padding-top: 155px; background: radial-gradient(ellipse at 80% 30%, var(--hero-glow), transparent 55%); }
+.grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--grid-dot) 1px, transparent 1px), linear-gradient(90deg, var(--grid-dot) 1px, transparent 1px); background-size: 88px 88px; mask-image: linear-gradient(to bottom, black, transparent 85%); opacity: .5; }
+.container { position: relative; max-width: 1200px; margin: auto; padding: 0 28px; }
+.intro { display: grid; grid-template-columns: 1.13fr 1fr; align-items: center; gap: 66px; }
+.eyebrow { display: flex; align-items: center; gap: 10px; font: 10px var(--font-mono), monospace; letter-spacing: 1.5px; color: var(--text-secondary); }
+.statusDot, .liveDot { display: inline-block; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 12px var(--accent-soft); }
+.statusDot { position: relative; }
+.statusDot::after { content: ""; position: absolute; inset: -4px; border: 1px solid var(--accent); border-radius: inherit; animation: ping 2.8s ease-out infinite; }
+.heading { margin-top: 27px; font-size: clamp(64px, 6.4vw, 86px); font-weight: 550; line-height: 1.04; letter-spacing: -5px; }
+.line { display: block; }
+.impact { display: inline-block; position: relative; font-family: Georgia, serif; font-style: italic; font-weight: 400; color: var(--accent); padding: 0 8px 8px 0; }
+.impact svg { position: absolute; bottom: -1px; left: 0; width: 100%; height: 16px; }
+.description { max-width: 405px; margin-top: 29px; font-size: 14px; line-height: 1.9; color: var(--text-secondary); }
+.description strong { color: var(--text-primary); font-weight: 550; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; margin-top: 30px; }
+.aboutLink { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); transition: color .2s; }
+.aboutLink:hover { color: var(--accent); }
+.heroNote { margin-top: 29px; display: flex; align-items: center; gap: 10px; font-size: 10px; color: var(--text-secondary); }
+.avatar { position: relative; width: 29px; height: 29px; overflow: hidden; border: 2px solid var(--border-strong); border-radius: 50%; }
+.studio { border: 1px solid var(--border-strong); border-radius: 20px; background: var(--bg-secondary); box-shadow: 0 30px 90px -35px #0005; overflow: hidden; }
+.studioTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 17px 21px; border-bottom: 1px solid var(--border-subtle); }
+.studioTop > span:first-child { display: inline-flex; align-items: center; gap: 8px; font: 9px var(--font-mono), monospace; letter-spacing: 1px; }
+.edition { font: 8px var(--font-mono), monospace; color: var(--text-secondary); }
+.canvas { position: relative; height: 280px; overflow: hidden; display: grid; place-items: center; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--product-accent) 12%, transparent), transparent 70%), var(--canvas-bg); transition: background .6s; }
+.canvas::before { position: absolute; inset: 0; content: ""; background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px); background-size: 18px 18px; }
+.orbitOuter, .orbitInner { position: absolute; width: 320px; height: 320px; border: 1px solid var(--border-subtle); border-radius: 50%; }
+.orbitInner { width: 230px; height: 230px; border-style: dashed; animation: orbit 80s linear infinite; }
+.orbitOuter::before { position: absolute; top: 80px; left: 18px; content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 18px var(--accent-soft); }
+.crosshair { position: absolute; top: 14px; right: 18px; font: 20px monospace; color: var(--text-secondary); opacity: .5; }
+.floatingTag { position: absolute; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--glass-bg); backdrop-filter: blur(12px); font-size: 10px; box-shadow: 0 8px 25px #0001; }
+.floatingTag svg { color: var(--accent); }
+.tagTop { top: 42px; left: 20px; }
+.tagBottom { bottom: 49px; right: 15px; }
+.tagDot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-left: 8px; }
+.productCenter { position: relative; display: grid; place-items: center; width: 150px; height: 150px; }
+.productIcon { position: relative; z-index: 1; width: 112px; height: 112px; border-radius: 28px; overflow: hidden; border: 1px solid #ffffff30; box-shadow: 0 18px 40px #0005; }
+.productHalo { position: absolute; width: 130px; height: 130px; border-radius: 32px; border: 1px solid var(--border-strong); transform: rotate(7deg); background: var(--bg-elevated); }
+.canvasLabel { position: absolute; bottom: 17px; left: 20px; display: flex; align-items: center; gap: 7px; font: 8px var(--font-mono), monospace; letter-spacing: 1px; color: var(--text-secondary); }
+.canvasCoords { position: absolute; bottom: 17px; right: 20px; font: 9px var(--font-mono), monospace; color: var(--text-secondary); }
+.productInfo { padding: 22px; border-top: 1px solid var(--border-subtle); }
+.productTitle { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.productType { font: 8px var(--font-mono), monospace; color: var(--accent); letter-spacing: 1.4px; }
+.productTitle h2 { margin-top: 5px; font-size: 23px; font-weight: 550; letter-spacing: -.8px; }
+.roundLink { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--border-strong); border-radius: 50%; transition: color .2s, background .2s, transform .2s; }
+.roundLink:hover { transform: rotate(10deg); color: var(--accent-ink); background: var(--accent); }
+.tagline { margin-top: 7px; font-size: 11px; color: var(--text-secondary); }
+.productFeatures { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 15px; min-height: 15px; }
+.productFeatures span { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; color: var(--text-secondary); }
+.productFeatures svg { color: var(--accent); }
+.productDock { display: flex; justify-content: space-between; gap: 10px; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 17px; margin-top: 20px; }
+.switcher { display: flex; gap: 8px; }
+.appTab { position: relative; width: 31px; height: 31px; border-radius: 9px; overflow: hidden; opacity: .45; transition: opacity .2s, transform .2s; }
+.appTab:hover { opacity: 1; transform: translateY(-3px); }
+.appTabActive { opacity: 1; outline: 1px solid var(--accent); outline-offset: 3px; }
+.download { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 550; color: var(--accent); transition: opacity .2s; }
+.download:hover { opacity: .7; }
+.download small { display: block; margin-top: 2px; font-size: 8px; font-weight: 400; text-align: left; color: var(--text-secondary); }
+.bottomBar { margin-top: 68px; padding: 28px 0 32px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.scrollHint { display: flex; align-items: center; gap: 12px; font: 8px var(--font-mono), monospace; letter-spacing: 1.2px; color: var(--text-secondary); }
+.scrollHint > span { width: 33px; height: 40px; border-radius: 20px; border: 1px solid var(--border-strong); display: grid; place-items: center; }
+.scrollHint svg { animation: nudge 2.5s ease-in-out infinite; }
+.stats { display: flex; gap: 55px; }
+.stat { display: flex; align-items: center; gap: 13px; }
+.stat > span { font-size: 29px; font-weight: 500; letter-spacing: -1.5px; }
+.stat p { max-width: 75px; font-size: 10px; color: var(--text-secondary); line-height: 1.6; }
+.techStrip { border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); background: var(--bg-secondary); padding: 23px 0; overflow: hidden; }
+.techTrack { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+.techStrip:hover .techTrack { animation-play-state: paused; }
+.techGroup { display: flex; align-items: center; }
+.techGroup > span { display: flex; align-items: center; gap: 35px; padding-right: 35px; white-space: nowrap; font-size: 13px; font-weight: 500; letter-spacing: -.2px; color: var(--text-secondary); }
+.techStar { color: var(--accent); font-size: 20px; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes nudge { 50% { transform: translateY(4px); } }
+@keyframes ping { to { transform: scale(1.8); opacity: 0; } }
+@media (min-width: 1400px) { .hero { padding-top: 170px; } .intro { gap: 90px; } }
+@media (max-width: 1023px) { .intro { gap: 30px; } .heading { font-size: 68px; letter-spacing: -4px; } .stats { gap: 24px; } .studioTop { padding-inline: 15px; } .edition { display: none; } .tagTop { left: 10px; } .tagBottom { right: 8px; } .floatingTag { font-size: 9px; padding: 10px; } .productInfo { padding: 19px; } .productFeatures { gap: 6px; } }
+@media (max-width: 767px) { .hero { padding-top: 122px; } .container { padding: 0 22px; } .intro { grid-template-columns: 1fr; gap: 45px; } .heading { font-size: clamp(62px, 12vw, 86px); } .description { max-width: 440px; } .studio { max-width: 460px; width: 100%; margin: 0 auto; } .canvas { height: 260px; } .edition { display: block; } .studioTop { padding-inline: 20px; } .productInfo { padding: 22px; } .tagTop { left: 20px; } .tagBottom { right: 18px; } .bottomBar { margin-top: 45px; padding-top: 24px; } .scrollHint { display: none; } .stats { width: 100%; justify-content: space-between; gap: 12px; } .stat { gap: 8px; } .stat > span { font-size: 27px; } .stat p { font-size: 9px; max-width: 60px; } .techStrip { padding-block: 18px; } }
+@media (max-width: 380px) { .container { padding: 0 18px; } .eyebrow { font-size: 8px; } .actions { gap: 17px; } .aboutLink { font-size: 11px; } .productInfo { padding: 17px; } .productDock { gap: 8px; } .switcher { gap: 7px; } .appTab { width: 29px; height: 29px; } .stat { flex-direction: column; align-items: flex-start; gap: 3px; } .stat p { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .techTrack, .orbitInner, .scrollHint svg, .statusDot::after { animation: none; } }

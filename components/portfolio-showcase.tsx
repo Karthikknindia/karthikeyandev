@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -8,15 +8,10 @@ import {
   ArrowRight,
   Check,
   ExternalLink,
-  Filter,
-  Globe,
-  Search,
   ShieldAlert,
-  Smartphone,
   Sparkles,
-  X,
 } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   mobileApps,
   websites,
@@ -31,71 +26,17 @@ interface PortfolioShowcaseProps {
   onSelectDownload: (app: MobileAppProject) => void;
 }
 
-type TypeFilter = "all" | "mobile" | "websites";
-
 export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
-  const [categoryFilter, setCategoryFilter] = useState<string>("All");
-
-  const categories = useMemo(() => {
-    const allCats = [
-      ...mobileApps.map((a) => a.category),
-      ...websites.map((w) => w.category),
-    ];
-    return ["All", ...Array.from(new Set(allCats))];
-  }, []);
-
-  const featuredApp = useMemo(
-    () => mobileApps.find((a) => a.featured) || mobileApps[0],
-    []
-  );
-
-  const filteredApps = useMemo(() => {
-    if (typeFilter === "websites") return [];
-    const q = searchQuery.trim().toLowerCase();
-    return mobileApps.filter((app) => {
-      const matchesCat =
-        categoryFilter === "All" || app.category === categoryFilter;
-      const matchesQuery =
-        !q ||
-        app.name.toLowerCase().includes(q) ||
-        app.tagline.toLowerCase().includes(q) ||
-        app.category.toLowerCase().includes(q) ||
-        app.shortDescription.toLowerCase().includes(q);
-      return matchesCat && matchesQuery;
-    });
-  }, [typeFilter, categoryFilter, searchQuery]);
-
-  const filteredWebsites = useMemo(() => {
-    if (typeFilter === "mobile") return [];
-    const q = searchQuery.trim().toLowerCase();
-    return websites.filter((site) => {
-      const matchesCat =
-        categoryFilter === "All" || site.category === categoryFilter;
-      const matchesQuery =
-        !q ||
-        site.name.toLowerCase().includes(q) ||
-        site.tagline.toLowerCase().includes(q) ||
-        site.category.toLowerCase().includes(q) ||
-        site.shortDescription.toLowerCase().includes(q);
-      return matchesCat && matchesQuery;
-    });
-  }, [typeFilter, categoryFilter, searchQuery]);
-
-  const hasActiveFilters =
-    searchQuery.trim() !== "" || typeFilter !== "all" || categoryFilter !== "All";
-
-  const clearFilters = () => {
-    setSearchQuery("");
-    setTypeFilter("all");
-    setCategoryFilter("All");
-  };
+  const featuredApp = mobileApps.find((app) => app.featured) || mobileApps[0];
 
   return (
-    <div id="projects-explorer" className="space-y-16 sm:space-y-24 pb-16 sm:pb-24">
-      {/* Featured Spotlight + Search & Filter Bar */}
+    <div id="projects-explorer" className="portfolio-work space-y-16 sm:space-y-24 pb-16 sm:pb-24">
+      {/* Featured Spotlight */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="project-intro">
+          <div><span className="section-index">01 / Selected work</span><h2>Made with intent.<br />Built for real life.</h2></div>
+          <p>A growing collection of useful little things. From the first idea to the final pixel, every detail is personal.</p>
+        </motion.div>
         {/* Featured Spotlight */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -117,7 +58,7 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               <div className="lg:col-span-8">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-700 via-violet-600 to-blue-600 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-sm">
                     <Sparkles className="h-3 w-3" />
                     Featured Product
                   </span>
@@ -143,7 +84,7 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
                     <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
                       {featuredApp.name}
                     </h2>
-                    <p className="mt-0.5 sm:mt-1 text-xs sm:text-base font-medium bg-gradient-to-r from-violet-500 via-blue-500 to-cyan-400 bg-clip-text text-transparent">
+                    <p className="mt-0.5 sm:mt-1 text-xs sm:text-base font-medium bg-gradient-to-r from-violet-500 via-violet-400 to-blue-400 bg-clip-text text-transparent">
                       {featuredApp.tagline}
                     </p>
                   </div>
@@ -224,106 +165,9 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
           </SpotlightCard>
         </motion.div>
 
-        {/* Search & Filter Controls */}
-        <div className="mt-8 sm:mt-10 rounded-2xl border border-black/8 dark:border-white/10 bg-white/75 dark:bg-zinc-900/60 p-3.5 sm:p-5 backdrop-blur-xl">
-          <div className="flex flex-col lg:flex-row lg:items-center gap-3 sm:gap-4">
-            {/* Search Input */}
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search projects by name, feature, or category..."
-                aria-label="Search projects"
-                className="w-full rounded-xl border border-black/10 dark:border-white/12 bg-white dark:bg-zinc-950 pl-10 pr-4 py-2.5 text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-violet-500"
-              />
-            </div>
-
-            {/* Type Toggle with Animated Shared Pill */}
-            <div
-              role="group"
-              aria-label="Filter by project type"
-              className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto items-center rounded-xl border border-black/10 dark:border-white/12 bg-zinc-100 dark:bg-zinc-950 p-1"
-            >
-              {(
-                [
-                  { id: "all", label: "All" },
-                  { id: "mobile", label: "Mobile Apps", icon: Smartphone },
-                  { id: "websites", label: "Websites", icon: Globe },
-                ] as const
-              ).map((tab) => {
-                const active = typeFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setTypeFilter(tab.id)}
-                    className={cn(
-                      "relative inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap",
-                      active
-                        ? "text-zinc-950 dark:text-white"
-                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
-                    )}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="typeFilterPill"
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 rounded-lg bg-white dark:bg-zinc-800 shadow-xs"
-                      />
-                    )}
-                    <span className="relative z-10 inline-flex items-center gap-1.5">
-                      {"icon" in tab && <tab.icon className="h-3.5 w-3.5 hidden min-[400px]:inline" />}
-                      <span>{tab.label}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Category Filter Chips */}
-          <div className="mt-3.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 mr-1">
-              <Filter className="h-3.5 w-3.5" />
-              Category:
-            </span>
-            {categories.map((cat) => {
-              const active = categoryFilter === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={cn(
-                    "relative rounded-full border px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-medium transition-colors",
-                    active
-                      ? "border-violet-500 bg-violet-500/15 text-violet-700 dark:text-violet-300"
-                      : "border-black/8 dark:border-white/10 bg-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
-                  )}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-rose-500 hover:bg-rose-500/10 transition-colors"
-              >
-                <X className="h-3.5 w-3.5" />
-                Reset
-              </button>
-            )}
-          </div>
-        </div>
       </section>
 
       {/* Mobile Applications Showcase */}
-      {typeFilter !== "websites" && (
         <section id="mobile-apps" className="mx-auto max-w-6xl px-4 sm:px-6 scroll-mt-24">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -345,19 +189,11 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
             </p>
           </motion.div>
 
-          {filteredApps.length === 0 ? (
-            <div className="mt-8 rounded-2xl border border-dashed border-black/15 dark:border-white/15 p-10 text-center">
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                No mobile applications match your current search or category filter.
-              </p>
-            </div>
-          ) : (
             <motion.div
               layout
               className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"
             >
-              <AnimatePresence mode="popLayout">
-                {filteredApps.map((app, index) => (
+                {mobileApps.map((app, index) => (
                   <motion.div
                     layout
                     key={app.slug}
@@ -383,6 +219,12 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
                       />
 
                       <div className="relative z-10">
+                        <div className="app-visual" style={{ "--app-accent": app.theme.accentHex } as CSSProperties}>
+                          <span className="app-visual-number" aria-hidden="true">{app.order}</span>
+                          <span className="app-visual-label"><span /> Android application</span>
+                          <div className="app-visual-icon"><Image src={app.icon} alt="" fill sizes="90px" className="object-cover" /></div>
+                          <span className="app-visual-pill"><Check size={11} />{app.features[0]}</span>
+                        </div>
                         {/* Card Top Bar */}
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div className="flex items-center gap-3.5 min-w-0 flex-1">
@@ -485,14 +327,10 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
                     </SpotlightCard>
                   </motion.div>
                 ))}
-              </AnimatePresence>
             </motion.div>
-          )}
         </section>
-      )}
 
       {/* Live Websites Showcase */}
-      {typeFilter !== "mobile" && (
         <section id="websites" className="mx-auto max-w-6xl px-4 sm:px-6 scroll-mt-24">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -513,15 +351,8 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
             </p>
           </motion.div>
 
-          {filteredWebsites.length === 0 ? (
-            <div className="mt-8 rounded-2xl border border-dashed border-black/15 dark:border-white/15 p-10 text-center">
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                No websites match your current search or category filter.
-              </p>
-            </div>
-          ) : (
             <div className="mt-8 sm:mt-10 space-y-6 sm:space-y-8">
-              {filteredWebsites.map((site, idx) => (
+              {websites.map((site, idx) => (
                 <motion.div
                   key={site.slug}
                   initial={{ opacity: 0, y: 22 }}
@@ -644,9 +475,7 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
                 </motion.div>
               ))}
             </div>
-          )}
         </section>
-      )}
     </div>
   );
 }

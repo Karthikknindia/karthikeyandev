@@ -57,7 +57,47 @@ npm run start
 
 # Run ESLint
 npm run lint
+
+# Analytics and admin authorization tests (requires a production build)
+npm run test:analytics
 ```
+
+## Private Admin & Analytics
+
+Open `/admin` to see traffic, anonymous visitor records, approximate location and IP, devices, browsers, operating systems, page performance, referrers, UTM campaigns, engaged time, download clicks per app, and CSV exports. Data refreshes every minute while the dashboard is visible. Use Today, 7-, 30-, or 90-day views. “Today” and chart buckets use UTC; individual timestamps use the browser timezone.
+
+### Set up access
+
+1. Run `npm run admin:setup`. This generates a strong random password, a scrypt password hash, and a session signing secret. It creates `.env.local` and `.data/admin-access.txt`; both are excluded from Git. Existing admin credentials are never overwritten.
+2. Open `.data/admin-access.txt` privately for your password. Restart the local server after setup.
+3. In Netlify **Project configuration → Environment variables**, add `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` using the exact values in that file. Include the **Functions** scope. These are server-side secrets; do not use `NEXT_PUBLIC_` prefixes.
+4. Deploy the updated code. Sign in at `https://your-domain/admin` using the generated password. New credentials take effect after the deploy.
+
+Sessions use signed, HttpOnly, SameSite=Strict cookies and expire after eight hours. Admin data endpoints independently check authentication and return private, non-cacheable responses. Login attempts are limited to ten per IP per 15-minute bucket using atomic storage records. Local requests share an “Unavailable” IP bucket. Cross-origin mutations are rejected. Rotating both admin environment values invalidates old sessions. Keep the local access file private and remove your own copies when no longer needed.
+
+### Storage on Netlify
+
+Production uses the site-wide `@netlify/blobs` store `studio-analytics-v1-production`. It persists across deployments. Deploy previews use a separate store when Netlify exposes their deploy context. Netlify supplies Blobs credentials automatically inside functions. If your runtime does not expose them, configure the server-only `ANALYTICS_NETLIFY_SITE_ID` and `ANALYTICS_NETLIFY_TOKEN` fallback values. Never put a Netlify token in client code.
+
+The request context supplies the client IP and approximate country, region, and city. If the platform context is unavailable, the trusted Netlify connection-IP header is used when running on Netlify; unavailable location stays “Unknown.” No external IP lookup service receives your visitors’ addresses. Browser, OS, and device labels are estimates based on the request user agent.
+
+Each event is stored independently with an idempotency key, avoiding lost updates to shared counters. Reports read up to 5,000 events; the UI and export clearly show when a range is incomplete. Use a shorter range for complete totals if the limit is reached. At sustained higher traffic, migrate to an indexed analytics database rather than increasing this limit indefinitely. Netlify Blobs and Functions usage counts toward your hosting plan.
+
+The scheduled function `netlify/functions/analytics-retention.ts` removes events older than 90 days and expired login-attempt buckets daily at 03:00 UTC. Confirm that function appears in Netlify after deploying. Scheduled functions run on the published deployment. Ordinary `next dev` / `next start` uses `.data/analytics` for local storage; the scheduled cleanup does not run automatically locally. Test data uses a separate temporary directory and is removed after tests.
+
+### What the numbers mean
+
+- Analytics starts after the visitor opts in. Do Not Track and Global Privacy Control are respected. The footer provides a preferences control and `/privacy` explains the collection. Declined or blocked analytics are not included.
+- Visitor IDs are random, signed identifiers, not people’s names or email addresses. Their cookie lasts up to 180 days; sessions expire after 30 minutes without renewal. Shared devices, VPNs, cookie clearing, and private browsing affect counts and location estimates.
+- Page views count navigation to public pages. The signed-in owner and common bot user agents are excluded. The visitor list includes the last recorded IP, location, device, and page for each identifier.
+- Download counts measure clicks on the **final APK download link** in the download dialog. Opening the dialog alone is not a download click. Completed transfers and installs cannot be confirmed. Direct APK URLs bypass this metric.
+- Outbound click metrics cover the configured portfolio websites and resume. Session source attribution uses the earliest recorded event’s referral hostname. General query strings and full referral paths are not stored; UTM labels are stored separately.
+- Engaged time estimates focused, visible viewing time using periodic events. “Active in 5 min” means an identifier produced an event in the last five minutes, not a guaranteed open connection.
+- This records new events only; it cannot reconstruct visits or clicks from before installation.
+
+### Verification
+
+Run `npm run build`, `npm run lint`, and `npm run test:analytics`. The API tests start an isolated local production server and check authentication, cross-origin rejection, secure cookie attributes, consent and privacy signals, owner exclusion, event deduplication, payload validation, unauthorized access, logout, and durable login throttling. Unit tests check distinct visitors/sessions, conversion, source attribution, zero-data states, and CSV formula escaping.
 
 ---
 
@@ -117,7 +157,7 @@ Any contact field left as `""` is automatically hidden in the UI.
 2. Place its icon in `public/icons/`.
 3. Compute its SHA-256 hash (`sha256sum your-app.apk` on Linux/macOS or `Get-FileHash your-app.apk -Algorithm SHA256` in PowerShell).
 4. Add or update the entry in `mobileApps` inside `data/portfolio.ts`.
-   - Individual detail pages (`/apps/<slug>`), stats, search/filtering, and `sitemap.xml` update automatically.
+   - Individual detail pages (`/apps/<slug>`), stats, project listings, and `sitemap.xml` update automatically.
 
 ### 3. Adding Application Screenshots
 

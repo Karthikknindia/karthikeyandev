@@ -4,9 +4,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { developerConfig } from "@/data/portfolio";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Navbar } from "@/components/navbar";
-import { ScrollChrome } from "@/components/scroll-chrome";
-import { Footer } from "@/components/footer";
+import { SiteChrome } from "@/components/site-chrome";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -16,7 +14,7 @@ const inter = Inter({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -74,15 +72,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen overflow-x-clip font-sans antialiased selection:bg-violet-500/30 selection:text-violet-200"
+        className="min-h-screen overflow-x-clip font-sans antialiased"
       >
         <ThemeProvider>
-          <div className="min-h-screen flex flex-col justify-between">
-            <Navbar />
-            {children}
-            <Footer />
-            <ScrollChrome />
-          </div>
+          <SiteChrome>{children}</SiteChrome>
         </ThemeProvider>
       </body>
     </html>

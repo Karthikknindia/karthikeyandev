@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   Menu,
   Moon,
-  Sparkles,
   Sun,
   X,
 } from "lucide-react";
@@ -35,6 +34,7 @@ export function Navbar() {
     () => false
   );
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
   const [openPathname, setOpenPathname] = useState<string | null>(null);
   const mobileOpen = openPathname === pathname;
 
@@ -44,7 +44,14 @@ export function Navbar() {
   };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 20);
+      const current = [...navItems].reverse().find((item) => {
+        const section = document.getElementById(item.href.split("#")[1]);
+        return section && section.getBoundingClientRect().top <= 180;
+      });
+      setActiveSection(current?.href.split("#")[1] ?? "home");
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -68,7 +75,7 @@ export function Navbar() {
         <nav
           aria-label="Primary navigation"
           className={cn(
-            "flex items-center justify-between gap-2 sm:gap-3 rounded-2xl px-3 sm:px-5 py-2 sm:py-2.5 transition-all duration-300 border",
+            "flex items-center justify-between gap-2 sm:gap-3 rounded-xl px-3 sm:px-5 py-3 transition-all duration-300 border",
             scrolled
               ? "glass-panel border-black/10 dark:border-white/12 shadow-lg shadow-black/5 dark:shadow-black/40"
               : "bg-white/60 dark:bg-zinc-950/60 backdrop-blur-md border-black/8 dark:border-white/8"
@@ -79,15 +86,13 @@ export function Navbar() {
             href="/"
             className="group flex min-w-0 items-center gap-2 sm:gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
           >
-            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-500 text-white shadow-sm">
-              <Sparkles className="h-4 w-4 transition-transform duration-300 group-hover:rotate-12" />
-            </span>
+            <span className="brand-mark relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:-rotate-6">k.</span>
             <div className="flex min-w-0 flex-col leading-none">
               <span className="truncate text-sm font-semibold tracking-tight text-zinc-950 dark:text-white">
                 {developerConfig.name}
               </span>
               <span className="hidden min-[340px]:block text-[9px] sm:text-[10px] font-medium uppercase tracking-[0.14em] sm:tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
-                Product Studio
+                Design & Development
               </span>
             </div>
           </Link>
@@ -98,7 +103,8 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/8 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                aria-current={pathname === "/" && activeSection === item.href.split("#")[1] ? "location" : undefined}
+                className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500", pathname === "/" && activeSection === item.href.split("#")[1] ? "bg-black/5 dark:bg-white/6 text-zinc-950 dark:text-[var(--accent)]" : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white")}
               >
                 {item.label}
               </Link>
@@ -129,10 +135,10 @@ export function Navbar() {
             </button>
 
             <Link
-              href="/#projects-explorer"
-              className="hidden sm:inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-4 py-2 text-xs sm:text-sm font-semibold shadow-sm hover:opacity-90 active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              href="/#contact"
+              className="studio-button hidden! sm:inline-flex! whitespace-nowrap !gap-4 !px-4 !py-2.5"
             >
-              <span>Explore My Work</span>
+              <span>Let’s connect</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
 
