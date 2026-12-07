@@ -8,9 +8,11 @@
     "start": "next start",
     "lint": "eslint .",
     "admin:setup": "node scripts/setup-admin.mjs",
-    "test:analytics": "node --test tests/analytics-summary.test.ts tests/analytics-api.test.ts tests/analytics-storage.test.ts"
+    "test:analytics": "node --test tests/analytics-summary.test.ts tests/analytics-api.test.ts tests/analytics-storage.test.ts",
+    "test:apps": "node --test tests/app-management.test.ts tests/app-release-notice.test.ts"
   },
   "dependencies": {
+    "@devicefarmer/adbkit-apkreader": "^4.0.0",
     "@netlify/blobs": "^11.1.12",
     "@netlify/functions": "^6.1.2",
     "clsx": "^2.1.1",

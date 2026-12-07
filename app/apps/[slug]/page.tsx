@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { developerConfig, getAppBySlug, mobileApps } from "@/data/portfolio";
+import { developerConfig } from "@/data/portfolio";
+import { getCatalogApp } from "@/lib/app-catalog";
 import { AppDetailClient } from "@/components/app-detail-client";
 
-export function generateStaticParams() {
-  return mobileApps.map((app) => ({ slug: app.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -13,7 +12,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const app = getAppBySlug(slug);
+  const app = await getCatalogApp(slug);
   if (!app) {
     return { title: "Application Not Found" };
   }
@@ -55,7 +54,7 @@ export default async function AppDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const app = getAppBySlug(slug);
+  const app = await getCatalogApp(slug);
   if (!app) {
     notFound();
   }

@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { developerConfig } from "@/data/portfolio";
+import { developerConfig, mobileApps } from "@/data/portfolio";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteChrome } from "@/components/site-chrome";
+import { AppCatalogProvider } from "@/components/app-catalog-provider";
+import { getCatalogSnapshot } from "@/lib/app-catalog";
+
+export const dynamic = "force-dynamic";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -63,7 +67,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const { apps, asOf } = await getCatalogSnapshot().catch(error => {
+    console.error("Application catalog is unavailable:", error instanceof Error ? error.message : "Unknown error");
+    return { apps: mobileApps, asOf: "1970-01-01T00:00:00.000Z" };
+  });
   return (
     <html
       lang="en"
@@ -75,7 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         className="min-h-screen overflow-x-clip font-sans antialiased"
       >
         <ThemeProvider>
-          <SiteChrome>{children}</SiteChrome>
+          <AppCatalogProvider apps={apps} asOf={asOf}><SiteChrome>{children}</SiteChrome></AppCatalogProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,7 +1,8 @@
 import { getContext } from "@netlify/functions";
 import { isIP } from "node:net";
 import { cookies } from "next/headers";
-import { mobileApps, websites } from "../data/portfolio";
+import { websites } from "../data/portfolio";
+import { getCatalogApp } from "./app-catalog";
 import { ADMIN_COOKIE, TRACKING_COOKIE, verifyToken } from "./admin-auth";
 import { getRecord, listRecordKeys, putRecord, REPORT_LIMIT, usesNetlifyStorage } from "./analytics-storage";
 import type { AnalyticsEvent, AnalyticsEventType, AnalyticsReport } from "./analytics-types";
@@ -29,7 +30,7 @@ export function privacySignal(request: Request) { return request.headers.get("dn
 
 const text = (value: unknown, max = 100) => typeof value === "string" ? value.replace(/[\x00-\x1f\x7f]/g, "").slice(0, max) : "";
 const uuid = (value: unknown): value is string => typeof value === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
-const validPath = (value: string) => value === "/" || value === "/privacy" || mobileApps.some(app => value === `/apps/${app.slug}`);
+const validPath = async (value: string) => value === "/" || value === "/privacy" || (value.startsWith("/apps/") && Boolean(await getCatalogApp(value.slice(6))));
 const hostname = (value: unknown) => { try { const url = new URL(text(value, 500)); return ["https:", "http:"].includes(url.protocol) ? url.hostname : ""; } catch { return ""; } };
 
 export async function recordEvent(request: Request, body: Record<string, unknown>) {
@@ -39,9 +40,9 @@ export async function recordEvent(request: Request, body: Record<string, unknown
   if (!session || !uuid(session.sub) || !uuid(session.visitorId)) return false;
   const eventPath = text(body.path, 180);
   const type = body.type as AnalyticsEventType;
-  if (!uuid(body.id) || !["page_view", "download_click", "outbound_click", "engagement"].includes(type) || !validPath(eventPath)) throw new Error("Invalid event");
+  if (!uuid(body.id) || !["page_view", "download_click", "outbound_click", "engagement"].includes(type) || !await validPath(eventPath)) throw new Error("Invalid event");
   const appSlug = text(body.appSlug);
-  if (type === "download_click" && !mobileApps.some(app => app.slug === appSlug)) throw new Error("Invalid application");
+  if (type === "download_click" && !await getCatalogApp(appSlug)) throw new Error("Invalid application");
   const destination = hostname(body.destination);
   if (type === "outbound_click" && ![...websites.map(site => new URL(site.url).hostname), "karthikeyanresume.netlify.app"].includes(destination)) return false;
   const referrer = hostname(body.referrer);

@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
-  mobileApps,
   websites,
   type MobileAppProject,
 } from "@/data/portfolio";
@@ -21,12 +20,15 @@ import { cn, formatBytes } from "@/lib/utils";
 import { BrowserMockup } from "@/components/device-mockups";
 import { ShareButton } from "@/components/share-button";
 import { SpotlightCard } from "@/components/animated-primitives";
+import { useMobileApps } from "@/components/app-catalog-provider";
+import { AppReleaseBadge } from "@/components/app-release-notice";
 
 interface PortfolioShowcaseProps {
   onSelectDownload: (app: MobileAppProject) => void;
 }
 
 export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) {
+  const mobileApps = useMobileApps();
   const featuredApp = mobileApps.find((app) => app.featured) || mobileApps[0];
 
   return (
@@ -62,6 +64,7 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
                     <Sparkles className="h-3 w-3" />
                     Featured Product
                   </span>
+                  <AppReleaseBadge app={featuredApp} />
                   <span className="rounded-full border border-black/10 dark:border-white/12 px-3 py-1 text-[11px] sm:text-xs font-medium text-zinc-600 dark:text-zinc-300">
                     App {featuredApp.order} · {featuredApp.category}
                   </span>
@@ -253,6 +256,7 @@ export function PortfolioShowcase({ onSelectDownload }: PortfolioShowcaseProps) 
                               <h3 className="mt-1 text-lg sm:text-xl font-bold tracking-tight text-zinc-950 dark:text-white truncate">
                                 {app.name}
                               </h3>
+                              <AppReleaseBadge app={app} className="my-1.5" />
                               <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate">
                                 {app.tagline}
                               </p>

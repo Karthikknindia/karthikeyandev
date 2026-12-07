@@ -14,6 +14,7 @@ export function formatBytes(bytes: number): string {
 export function getApkDownloadUrl(apkPath: string | null, externalUrl?: string): string | null {
   if (externalUrl) return externalUrl;
   if (!apkPath) return null;
+  if (apkPath.startsWith("/downloads/")) return apkPath;
   const baseUrl = process.env.NEXT_PUBLIC_APK_BASE_URL?.replace(/\/$/, "");
   if (baseUrl) {
     const fileName = apkPath.split("/").pop();

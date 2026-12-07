@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import { developerConfig, mobileApps, websites } from "@/data/portfolio";
+import { developerConfig, websites } from "@/data/portfolio";
+import { useMobileApps } from "@/components/app-catalog-provider";
 import { AnalyticsPreferencesButton } from "@/components/analytics-tracker";
 
 export function Footer() {
+  const mobileApps = useMobileApps();
   return (
     <footer className="border-t border-black/8 dark:border-white/8 bg-white/50 dark:bg-zinc-950/60 backdrop-blur-md">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">

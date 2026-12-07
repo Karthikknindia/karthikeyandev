@@ -1,11 +1,12 @@
 import { strict as assert } from "node:assert";
 import { after, before, test } from "node:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import { getRecord, putRecord, pruneRecords } from "../lib/analytics-storage.ts";
 
 let directory: string;
 before(async () => {
+  await mkdir(path.join(process.cwd(), ".tmp"), { recursive: true });
   directory = await mkdtemp(path.join(process.cwd(), ".tmp", "analytics-storage-test-"));
   process.env.ANALYTICS_LOCAL_DIR = directory;
   process.env.NETLIFY = "false";

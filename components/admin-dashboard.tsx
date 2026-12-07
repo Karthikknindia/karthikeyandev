@@ -4,18 +4,20 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNo
 import Link from "next/link";
 import Image from "next/image";
 import { Activity, ArrowDownToLine, ArrowLeft, ArrowUpRight, BarChart3, Check, Clock3, Download, Eye, EyeOff, FileText, Globe2, LayoutDashboard, Loader2, LockKeyhole, LogOut, MonitorSmartphone, RefreshCw, Search, ShieldCheck, Users } from "lucide-react";
-import { mobileApps } from "@/data/portfolio";
+import { useMobileApps } from "@/components/app-catalog-provider";
+import { AdminAppManager } from "@/components/admin-app-manager";
 import type { AnalyticsReport } from "@/lib/analytics-types";
 import { csvCell, summarizeAnalytics } from "@/lib/analytics-summary";
 import styles from "./admin-dashboard.module.css";
 
-type Tab = "overview" | "visitors" | "downloads" | "pages";
-const tabs: { id: Tab; label: string; icon: typeof Users }[] = [{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "visitors", label: "Visitors", icon: Users }, { id: "downloads", label: "Downloads", icon: Download }, { id: "pages", label: "Pages & sources", icon: Globe2 }];
+type Tab = "overview" | "visitors" | "downloads" | "pages" | "apps";
+const tabs: { id: Tab; label: string; icon: typeof Users }[] = [{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "visitors", label: "Visitors", icon: Users }, { id: "downloads", label: "Downloads", icon: Download }, { id: "pages", label: "Pages & sources", icon: Globe2 }, { id: "apps", label: "Applications", icon: MonitorSmartphone }];
 const number = (value: number) => new Intl.NumberFormat("en").format(value);
 const time = (seconds: number) => seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`;
 const dateTime = (value: string) => new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 export function AdminDashboard({ configured, authenticated }: { configured: boolean; authenticated: boolean }) {
+  const mobileApps = useMobileApps();
   const [tab, setTab] = useState<Tab>("overview");
   const [days, setDays] = useState(7);
   const [report, setReport] = useState<AnalyticsReport | null>(null);
@@ -98,16 +100,17 @@ export function AdminDashboard({ configured, authenticated }: { configured: bool
 
   return <main className={styles.shell}>
     <aside className={styles.sidebar}>
-      <Link href="/admin" className={styles.brand}><span>k.</span><div>Karthikeyan<small>STUDIO ANALYTICS</small></div></Link>
+      <Link href="/admin" className={styles.brand}><span>k.</span><div>Karthikeyan<small>STUDIO ADMIN</small></div></Link>
       <span className={styles.navLabel}>WORKSPACE</span>
       <nav aria-label="Admin dashboard">{tabs.map(item => <button key={item.id} type="button" aria-current={tab === item.id ? "page" : undefined} onClick={() => setTab(item.id)} className={tab === item.id ? styles.navActive : ""}><item.icon size={17} />{item.label}{item.id === "visitors" && report && <span>{number(summary.uniqueVisitors)}</span>}</button>)}</nav>
       <div className={styles.sidebarBottom}><div className={styles.privateBadge}><ShieldCheck size={15} /><span>Private dashboard<small>Only you can see this data.</small></span></div><Link href="/"><ArrowUpRight size={16} /> View website</Link><button type="button" disabled={loggingOut} onClick={logout}><LogOut size={16} />{loggingOut ? "Signing out…" : "Sign out"}</button></div>
     </aside>
     <div className={styles.workspace}>
       <header className={styles.header}>
-        <div><div className={styles.breadcrumb}>Your workspace <span>/</span> Analytics</div><h1>{tabs.find(item => item.id === tab)?.label}</h1><p>A closer look at how your work reaches people.</p></div>
-        <div className={styles.headerActions}><span className={styles.livePill}><span />{summary.liveVisitors} active in 5 min</span><button type="button" onClick={() => { setLoading(true); void refresh(); }} disabled={loading} aria-label="Refresh analytics" className={styles.iconButton}><RefreshCw size={16} className={loading ? styles.spin : ""} /></button><button type="button" onClick={exportCSV} disabled={!report || loading} className={styles.secondaryButton}><ArrowDownToLine size={15} /> Export CSV</button><button type="button" className={`${styles.iconButton} ${styles.mobileLogout}`} onClick={logout} aria-label="Sign out"><LogOut size={16} /></button></div>
+        <div><div className={styles.breadcrumb}>Your workspace <span>/</span> {tab === "apps" ? "Publishing" : "Analytics"}</div><h1>{tabs.find(item => item.id === tab)?.label}</h1><p>{tab === "apps" ? "Manage your applications and publish new releases." : "A closer look at how your work reaches people."}</p></div>
+        <div className={styles.headerActions}>{tab !== "apps" && <><span className={styles.livePill}><span />{summary.liveVisitors} active in 5 min</span><button type="button" onClick={() => { setLoading(true); void refresh(); }} disabled={loading} aria-label="Refresh analytics" className={styles.iconButton}><RefreshCw size={16} className={loading ? styles.spin : ""} /></button><button type="button" onClick={exportCSV} disabled={!report || loading} className={styles.secondaryButton}><ArrowDownToLine size={15} /> Export CSV</button></>}<button type="button" className={`${styles.iconButton} ${styles.mobileLogout}`} onClick={logout} aria-label="Sign out"><LogOut size={16} /></button></div>
       </header>
+      {tab === "apps" ? <AdminAppManager /> : <>
       <div className={styles.toolbar}><div className={styles.rangePicker} role="group" aria-label="Report date range">{[1, 7, 30, 90].map(value => <button key={value} type="button" aria-pressed={days === value} onClick={() => { if (value === days) return; setLoading(true); setReport(null); setDays(value); setPage(0); }}>{value === 1 ? "Today" : `${value} days`}</button>)}</div><span className={styles.updateNote}>{report ? `${report.storage} · Updated ${new Date(report.generatedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}` : "Connecting to your analytics…"}</span></div>
       {error && <div role="alert" className={styles.errorBox}>{error}<button type="button" onClick={() => void refresh()}>Try again</button></div>}
       {report?.truncated && <div role="status" className={styles.notice}>This range exceeds 5,000 events. Figures and exports cover a subset of the most recent days, not the complete range. Select a shorter range for complete totals.</div>}
@@ -142,6 +145,7 @@ export function AdminDashboard({ configured, authenticated }: { configured: bool
         </>}
         <footer className={styles.reportFoot}><ShieldCheck size={14} /><p>Opted-in activity only · Visitor and device estimates · Download clicks do not confirm file transfers or installs · 90-day event retention · Dates use your browser timezone; daily charts use UTC.</p><Link href="/privacy">Privacy details <ArrowUpRight size={12} /></Link></footer>
       </>}
+      </>}
     </div>
   </main>;
 }
@@ -153,6 +157,7 @@ function Breakdown({ title, subtitle, rows, icon }: { title: string; subtitle: s
   return <Panel title={title} subtitle={subtitle}><div className={styles.breakdown}>{rows.slice(0, 6).map(row => <div key={row.name}><div><span>{icon}{row.name}</span><strong>{number(row.count)}<small>{total ? Math.round(row.count / total * 100) : 0}%</small></strong></div><div className={styles.bar}><span style={{ width: `${total ? row.count / total * 100 : 0}%` }} /></div></div>)}{rows.length === 0 && <p className={styles.emptyRows}>Waiting for your first visitors.</p>}</div></Panel>;
 }
 function DownloadList({ downloads }: { downloads: ReturnType<typeof summarizeAnalytics>["downloads"] }) {
+  const mobileApps = useMobileApps();
   const max = Math.max(1, ...downloads.map(app => app.clicks));
   return <div className={styles.downloadList}>{mobileApps.map(app => { const entry = downloads.find(item => item.slug === app.slug); return <div key={app.slug}><Image src={app.icon} alt="" width={35} height={35} /><div><span>{app.name}<strong>{number(entry?.clicks || 0)}</strong></span><div className={styles.bar}><span style={{ width: `${(entry?.clicks || 0) / max * 100}%`, background: app.theme.accentHex }} /></div></div></div>; })}<p><Check size={12} /> Only final download link clicks are counted.</p></div>;
 }

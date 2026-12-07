@@ -50,6 +50,12 @@ export interface MobileAppProject {
     buttonClass: string;
   };
   faqs: AppFaq[];
+  releaseInfo?: {
+    publishedAt: string;
+    previousVersion: string | null;
+    kind: "new" | "update";
+    notes: string;
+  };
 }
 
 export interface WebsiteProject {
@@ -556,12 +562,12 @@ export function getAppBySlug(slug: string): MobileAppProject | undefined {
   return mobileApps.find((app) => app.slug === slug);
 }
 
-export function getPortfolioStats() {
-  const readyApkCount = mobileApps.filter((a) => Boolean(a.apkPath || a.externalDownloadUrl)).length;
+export function getPortfolioStats(apps: MobileAppProject[] = mobileApps) {
+  const readyApkCount = apps.filter((a) => Boolean(a.apkPath || a.externalDownloadUrl)).length;
   return {
-    mobileAppCount: mobileApps.length,
+    mobileAppCount: apps.length,
     websiteCount: websites.length,
-    totalProjects: mobileApps.length + websites.length,
+    totalProjects: apps.length + websites.length,
     readyApkCount,
   };
 }

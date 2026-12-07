@@ -5,15 +5,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowDownToLine, ArrowUpRight, Check, Code2, Layers, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { developerConfig, getPortfolioStats, mobileApps, type MobileAppProject } from "@/data/portfolio";
+import { developerConfig, getPortfolioStats, type MobileAppProject } from "@/data/portfolio";
+import { useMobileApps } from "@/components/app-catalog-provider";
 import { AnimatedCounter } from "@/components/animated-primitives";
 import { cn, formatBytes } from "@/lib/utils";
 import styles from "./hero-section.module.css";
+import { AppReleaseBadge } from "@/components/app-release-notice";
 
 export function HeroSection({ onSelectDownload }: { onSelectDownload: (app: MobileAppProject) => void }) {
+  const mobileApps = useMobileApps();
   const [activeIndex, setActiveIndex] = useState(0);
   const app = mobileApps[activeIndex];
-  const stats = getPortfolioStats();
+  const stats = getPortfolioStats(mobileApps);
   const reduceMotion = useReducedMotion();
 
   return (
@@ -59,6 +62,7 @@ export function HeroSection({ onSelectDownload }: { onSelectDownload: (app: Mobi
                 <motion.div key={app.slug} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
                   <div className={styles.productTitle}><div><span className={styles.productType}>ANDROID APP · V{app.version}</span><h2>{app.name}</h2></div><Link href={`/apps/${app.slug}`} aria-label={`View ${app.name} details`} className={styles.roundLink}><ArrowUpRight size={22} /></Link></div>
                   <p className={styles.tagline}>{app.tagline}</p>
+                  <AppReleaseBadge app={app} className="mt-3" />
                   <div className={styles.productFeatures}>{app.features.slice(0, 2).map(feature => <span key={feature}><Check size={12} />{feature}</span>)}</div>
                 </motion.div>
               </AnimatePresence>

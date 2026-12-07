@@ -19,13 +19,16 @@ import {
   Sparkles,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { mobileApps, type MobileAppProject } from "@/data/portfolio";
+import { type MobileAppProject } from "@/data/portfolio";
+import { useMobileApps } from "@/components/app-catalog-provider";
 import { cn, formatBytes } from "@/lib/utils";
 import { PhoneMockup } from "@/components/device-mockups";
 import { ShareButton } from "@/components/share-button";
 import { ApkDownloadModal } from "@/components/apk-download-modal";
+import { AppReleaseBanner } from "@/components/app-release-notice";
 
 export function AppDetailClient({ app }: { app: MobileAppProject }) {
+  const mobileApps = useMobileApps();
   const [modalOpen, setModalOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [copiedSha, setCopiedSha] = useState(false);
@@ -125,6 +128,7 @@ export function AppDetailClient({ app }: { app: MobileAppProject }) {
               </p>
 
               {/* Primary Download + Specs Strip */}
+              <AppReleaseBanner app={app} onDownload={() => setModalOpen(true)} />
               <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
                 <motion.button
                   type="button"

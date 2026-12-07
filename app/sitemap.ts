@@ -1,7 +1,11 @@
 import type { MetadataRoute } from "next";
-import { developerConfig, mobileApps } from "@/data/portfolio";
+import { developerConfig } from "@/data/portfolio";
+import { getAppCatalog } from "@/lib/app-catalog";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const mobileApps = await getAppCatalog();
   const baseUrl = developerConfig.siteUrl.replace(/\/$/, "");
   const now = new Date();
 

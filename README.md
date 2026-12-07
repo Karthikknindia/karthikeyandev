@@ -64,6 +64,8 @@ npm run test:analytics
 
 ## Private Admin & Analytics
 
+The admin sidebar also includes **Applications** for adding apps and publishing APK updates. See the app publishing workflow below.
+
 Open `/admin` to see traffic, anonymous visitor records, approximate location and IP, devices, browsers, operating systems, page performance, referrers, UTM campaigns, engaged time, download clicks per app, and CSV exports. Data refreshes every minute while the dashboard is visible. Use Today, 7-, 30-, or 90-day views. “Today” and chart buckets use UTC; individual timestamps use the browser timezone.
 
 ### Set up access
@@ -131,6 +133,33 @@ The bundled APK files range from **26.3 MB to 36.8 MB** (~131.6 MiB / ~138 MB to
 ---
 
 ## Managing Content & Customizations
+
+### Publish APKs from the admin panel
+
+After deploying this version once, app additions and APK updates can be published without changing source code or redeploying the site:
+
+1. Sign in at `/admin` and choose **Applications**.
+2. Choose **Add application**, or **Upload new version** on an existing app.
+3. Fill in the app details. New app URLs use a lowercase slug; existing slugs stay fixed.
+4. Choose the `.apk` file and click **Upload & inspect APK**. Uploads support APKs up to 100 MiB in 2 MiB parts. Progress is displayed, parts retry on failure, and upload sessions expire after one hour.
+5. Review the version name, Android version code, package ID, SDK range, file size, and SHA-256 read from the uploaded APK. Optionally add a PNG/JPEG icon up to 512 KiB and release notes.
+6. Click **Publish new app** or **Publish update**. The current release remains live until the new catalog record is committed successfully.
+
+An update must use the same Android package ID and a strictly higher version code. Android upgrades also require the same signing key used for the installed version; the admin parses APK metadata and calculates its hash, but does not verify the signing certificate or provide malware scanning. Keep using your original Android release signing key.
+
+Published changes update the home showcase, app details, footer links, app counts, related apps, sitemap, and analytics validation. The public catalog is read at request time; refresh an already-open page to see a newly published version. On storage failure, the layout falls back to bundled project links while the admin storage endpoint reports the error.
+
+For 30 days after publication, updated apps display **New version available** and the new version number on the home showcase and app cards. Newly added applications display **New app** instead. App detail pages show the latest release, previous version, release notes, and a button opening the current APK download. Release details remain after the “new” badge expires. Notice metadata is derived from published release history, including the first update of a bundled app; client and server use the same catalog timestamp for badge freshness.
+
+Managed apps and uploaded binary files are kept separately from analytics in the `studio-apps-v1-production` Netlify Blobs store. Deploy previews use their own context name. Locally, they are stored in the Git-ignored `.data/apps` directory. The existing admin credentials continue to apply, with no new environment values required when Netlify supplies automatic Blobs credentials.
+
+Uploads use authenticated, same-origin endpoints and bounded request bodies. APK metadata comes from the file rather than client-supplied version fields. Publication checks the app revision using atomic conditional writes, so stale editors cannot overwrite newer releases. Invalid APKs, incomplete uploads, wrong package IDs, and non-increasing version codes leave the published app unchanged. App icons accept PNG/JPEG bytes only; SVG uploads are not accepted.
+
+Published APK URLs are versioned: `/downloads/<slug>/<release-id>.apk`. Earlier published URLs remain available in release history; switching to a new release does not delete the previous binary. Netlify serves these paths with `netlify/edge-functions/apk-download.ts`, streaming the binary directly from Blobs to avoid Node function response-size limits. The same edge function redirects a bundled app’s old `/apps/<slug>.apk` path to its managed release after that app is updated. During ordinary local Next.js development, `/downloads/...` uses a streaming Route Handler; original static `/apps/*.apk` URLs remain the bundled files locally.
+
+Ensure **apk-download** appears under Netlify Edge Functions after the initial deployment. Large production APK downloads depend on that edge route, since they exceed buffered/streamed Node function response limits. Existing hosting configuration must continue deploying the `netlify/edge-functions` directory. The daily retention function also removes expired upload sessions and their unreferenced temporary binaries, while preserving all published release files.
+
+To test this workflow, first build, then run `npm run test:apps`. The tests use isolated temporary storage and generated unsigned APK fixtures. They verify multipart upload beyond 6 MB, manifest extraction, private staging, publication, exact downloaded bytes, new public pages and sitemap entries, version replacement, historical downloads, invalid updates, stale publish conflicts, and analytics for new apps. They do not deploy to Netlify or replace your real APKs.
 
 ### 1. Updating Personal & Contact Information
 

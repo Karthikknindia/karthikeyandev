@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { after, before, test } from "node:test";
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes, randomUUID, scryptSync } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import path from "node:path";
 import { SignJWT } from "jose";
@@ -21,10 +21,11 @@ async function post(route: string, body: unknown, cookie = "", extra: Record<str
 const payload = (extra: Record<string, unknown> = {}) => ({ id: randomUUID(), type: "page_view", path: "/", screen: "390x844", language: "en-IN", timezone: "Asia/Kolkata", referrer: "https://example.com/private?secret=hidden", ...extra });
 
 before(async () => {
+  await mkdir(path.join(process.cwd(), ".tmp"), { recursive: true });
   directory = await mkdtemp(path.join(process.cwd(), ".tmp", "analytics-test-"));
   const port = await new Promise<number>(resolve => { const server = createServer(); server.listen(0, "127.0.0.1", () => { const port = (server.address() as { port: number }).port; server.close(() => resolve(port)); }); });
   origin = `http://127.0.0.1:${port}`;
-  processHandle = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], { cwd: process.cwd(), env: { ...process.env, NETLIFY: "false", NETLIFY_BLOBS_CONTEXT: "", ANALYTICS_NETLIFY_SITE_ID: "", ANALYTICS_NETLIFY_TOKEN: "", ADMIN_PASSWORD_HASH: `scrypt:${salt}:${scryptSync(password, salt, 64).toString("hex")}`, ADMIN_SESSION_SECRET: signingSecret, ANALYTICS_LOCAL_DIR: directory }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+  processHandle = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], { cwd: process.cwd(), env: { ...process.env, NETLIFY: "false", NETLIFY_BLOBS_CONTEXT: "", ANALYTICS_NETLIFY_SITE_ID: "", ANALYTICS_NETLIFY_TOKEN: "", ADMIN_PASSWORD_HASH: `scrypt:${salt}:${scryptSync(password, salt, 64).toString("hex")}`, ADMIN_SESSION_SECRET: signingSecret, ANALYTICS_LOCAL_DIR: directory, APPS_LOCAL_DIR: path.join(directory, "apps") }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   let output = "";
   processHandle.stdout?.on("data", chunk => { output += chunk.toString(); });
   processHandle.stderr?.on("data", chunk => { output += chunk.toString(); });

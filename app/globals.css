@@ -114,6 +114,17 @@ button:not(:disabled), a { cursor: pointer; }
 .app-visual-pill svg { color: var(--app-accent); }
 .portfolio-work { padding-top: 88px; scroll-margin-top: 90px; }
 .footer-wordmark { font-size: clamp(42px, 11vw, 140px); font-weight: 500; line-height: 1; letter-spacing: -.065em; color: var(--text-primary); opacity: .08; margin-top: 50px; overflow-wrap: anywhere; user-select: none; }
+.release-badge { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 5px 8px; font-size: 9px; line-height: 1.5; font-weight: 550; }
+.release-badge > svg { flex-shrink: 0; }
+.release-badge > span { padding-left: 6px; border-left: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); font-family: var(--font-mono), monospace; font-size: 8px; }
+.release-banner { margin-top: 25px; padding: 19px; border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); border-radius: 14px; background: linear-gradient(135deg, var(--accent-soft), transparent 85%), var(--bg-secondary); }
+.release-banner-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; }
+.release-banner h2 { font-size: 15px; font-weight: 550; margin-top: 12px; letter-spacing: -.3px; }
+.release-banner-heading p { margin-top: 6px; font-size: 10px; color: var(--text-secondary); }
+.release-banner button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 13px; border-radius: 7px; font-size: 11px; font-weight: 600; background: var(--accent); color: var(--accent-ink); }
+.release-notes { margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--border-subtle); }
+.release-notes strong { font-size: 10px; font-weight: 600; }
+.release-notes p { margin-top: 6px; font-size: 11px; line-height: 1.8; color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (min-width: 640px) { .app-visual { margin: -28px -28px 28px; height: 220px; } }
 @media (max-width: 639px) { .project-intro { align-items: flex-start; flex-direction: column; gap: 15px; } .project-intro p { max-width: 340px; } .portfolio-work { padding-top: 60px; } }
 
