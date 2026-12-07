@@ -2,6 +2,7 @@ import { getStore } from "@netlify/blobs";
 import { getContext } from "@netlify/functions";
 import { mkdir, readFile, readdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
+import { netlifyBlobFetch } from "./netlify-blob-fetch.ts";
 
 export const RETENTION_DAYS = 90;
 export const REPORT_LIMIT = 5000;
@@ -15,7 +16,7 @@ function store() {
   const siteID = process.env.ANALYTICS_NETLIFY_SITE_ID;
   const token = process.env.ANALYTICS_NETLIFY_TOKEN;
   const context = process.env.CONTEXT === "production" ? "production" : (process.env.CONTEXT || "production");
-  return getStore({ name: `studio-analytics-v1-${context}`, consistency: "strong", ...(siteID && token ? { siteID, token } : {}) });
+  return getStore({ name: `studio-analytics-v1-${context}`, consistency: "strong", fetch: netlifyBlobFetch, ...(siteID && token ? { siteID, token } : {}) });
 }
 
 function localPath(key: string) {

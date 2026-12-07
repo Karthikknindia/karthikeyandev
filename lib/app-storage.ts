@@ -7,13 +7,14 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { usesNetlifyStorage } from "./analytics-storage";
 import type { ManagedApp } from "./apps-types";
+import { netlifyBlobFetch } from "./netlify-blob-fetch";
 
 function store() {
   let context = process.env.CONTEXT || "production";
   try { context = getContext().deploy.context || context; } catch { /* Local Next.js has no Netlify context. */ }
   const siteID = process.env.ANALYTICS_NETLIFY_SITE_ID;
   const token = process.env.ANALYTICS_NETLIFY_TOKEN;
-  return getStore({ name: `studio-apps-v1-${context}`, consistency: "strong", ...(siteID && token ? { siteID, token } : {}) });
+  return getStore({ name: `studio-apps-v1-${context}`, consistency: "strong", fetch: netlifyBlobFetch, ...(siteID && token ? { siteID, token } : {}) });
 }
 
 function filePath(key: string) {
