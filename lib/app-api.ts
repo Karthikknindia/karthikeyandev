@@ -12,7 +12,7 @@ export function appApiError(error: unknown) {
   if (error instanceof AppManagementError) return jsonResponse({ error: error.message }, error.status);
   if (error instanceof SyntaxError || (error instanceof Error && /Expected JSON|Missing body|Invalid JSON|Request is too large/.test(error.message))) return jsonResponse({ error: "Invalid application request." }, 400);
   console.error("Application storage operation failed:", error instanceof Error ? error.message : "Unknown failure");
-  return jsonResponse({ error: "Could not complete this operation. Your published release is unchanged. Check Netlify function logs and try again." }, 503);
+  return jsonResponse({ error: "Application storage did not confirm this operation. If you were publishing, check the release status before retrying. Your uploaded APK does not need to be selected again." }, 503);
 }
 
 export async function readChunk(request: Request, max: number) {

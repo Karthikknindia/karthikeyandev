@@ -8,16 +8,10 @@ import { ArrowLeft, ArrowUpRight, CheckCircle2, FileArchive, Loader2, Package, P
 import { APK_MAX_BYTES, type AdminApp, type ApkInspection } from "@/lib/apps-types";
 import { formatBytes } from "@/lib/utils";
 import styles from "./admin-app-manager.module.css";
+import { adminAppApi as api, checkPublication, publishWithConfirmation } from "@/lib/app-publish-client";
 
 interface AppDraft { name: string; slug: string; category: string; tagline: string; shortDescription: string; detailedDescription: string; features: string; techStack: string; releaseNotes: string }
 const draftFor = (app: AdminApp | null): AppDraft => ({ name: app?.project.name || "", slug: app?.project.slug || "", category: app?.project.category || "", tagline: app?.project.tagline || "", shortDescription: app?.project.shortDescription || "", detailedDescription: app?.project.detailedDescription || "", features: app?.project.features.join("\n") || "", techStack: app?.project.techStack.join("\n") || "", releaseNotes: "" });
-
-async function api(url: string, options: RequestInit = {}) {
-  const response = await fetch(url, { cache: "no-store", ...options });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || `Request failed (${response.status}). Please try again.`);
-  return body;
-}
 
 const json = (body: unknown): RequestInit => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
@@ -32,6 +26,7 @@ export function AdminAppManager() {
   const [uploadId, setUploadId] = useState("");
   const [uploading, setUploading] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -46,6 +41,22 @@ export function AdminAppManager() {
   };
   const closeEditor = () => { controller.current?.abort(); setEditing(undefined); setUploading(false); setError(""); };
   const update = (key: keyof AppDraft, value: string) => setDraft(previous => ({ ...previous, [key]: value }));
+
+  const published = async (app: AdminApp) => {
+    setSuccess(`${app.project.name} v${app.project.version} is published. The public app page and download link now use this release.`);
+    setEditing(undefined); setInspection(null); setUploadId(""); setApk(null); setIcon(null); setError("");
+    await load(); router.refresh();
+  };
+
+  const checkStatus = async () => {
+    setPublishing(true); setChecking(true);
+    try {
+      const result = await checkPublication(draft.slug, uploadId);
+      if (result.published && result.app) await published(result.app);
+      else setError("This release is not published yet. You can retry Publish with the uploaded APK.");
+    } catch { setError("Publication status is temporarily unavailable. Keep this page open and check again; you do not need to choose the APK again."); }
+    finally { setPublishing(false); setChecking(false); }
+  };
 
   const selectApk = (file: File | undefined) => {
     setInspection(null); setUploadId(""); setProgress(0); setError("");
@@ -88,17 +99,15 @@ export function AdminAppManager() {
       if (icon) {
         iconData = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(",")[1]); reader.onerror = () => reject(new Error("Could not read the selected icon.")); reader.readAsDataURL(icon); });
       }
-      const result = await api("/api/admin/apps", json({ ...draft, uploadId, iconData }));
-      setSuccess(`${result.app.project.name} v${result.app.project.version} is published. The public app page and download link now use this release.`);
-      setEditing(undefined); setInspection(null); setUploadId(""); setApk(null); setIcon(null);
-      await load(); router.refresh();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Publishing failed. Your previous release is still live."); }
-    finally { setPublishing(false); }
+      const result = await publishWithConfirmation({ ...draft, uploadId, iconData }, () => setChecking(true));
+      await published(result.app);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Publication could not be confirmed. Check publish status before retrying."); }
+    finally { setPublishing(false); setChecking(false); }
   };
 
   if (editing !== undefined) return <section className={styles.editor}>
     <div className={styles.editorHeading}><div><button type="button" onClick={closeEditor} disabled={publishing} className={styles.back}><ArrowLeft size={15} /> All applications</button><h2>{editing ? `Update ${editing.project.name}` : "Add a new application"}</h2><p>{editing ? `Currently live: v${editing.project.version} · Android version code ${editing.project.versionCode}` : "Upload your APK, add its details, and publish it to your portfolio."}</p></div><button type="button" aria-label="Close app editor" disabled={publishing} className={styles.iconButton} onClick={closeEditor}><X size={18} /></button></div>
-    {error && <div role="alert" className={styles.error}>{error}</div>}
+    {error && <div role="alert" className={styles.error}><span>{error}</span>{uploadId && inspection && <button type="button" onClick={() => void checkStatus()} disabled={busy}>{checking ? "Checking…" : "Check publish status"}</button>}</div>}
     <form onSubmit={publish}>
       <div className={styles.editorGrid}>
         <div className={styles.formPanel}>
@@ -121,7 +130,7 @@ export function AdminAppManager() {
             {(uploading || inspection) && <div className={styles.progress} role="progressbar" aria-label="APK upload progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progress}%` }} /></div>}
             {inspection && <dl className={styles.inspection}><div><dt>Version</dt><dd>{inspection.version} <small>Code {inspection.versionCode}</small></dd></div><div><dt>Package ID</dt><dd>{inspection.packageName}</dd></div><div><dt>Android SDK</dt><dd>API {inspection.minSdk}–{inspection.targetSdk}</dd></div><div><dt>File size</dt><dd>{formatBytes(inspection.size)}</dd></div><div className={styles.hash}><dt>SHA-256</dt><dd>{inspection.sha256}</dd></div></dl>}
           </div>
-          <div className={styles.formPanel}><span className={styles.step}>03 / Finishing touches</span><label className={styles.field}><span>App icon <small>Optional · PNG/JPEG · Up to 512 KB</small></span><input type="file" accept="image/png,image/jpeg" disabled={busy} onChange={event => { const file = event.target.files?.[0]; if (file && (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 512 * 1024)) { setError("Choose a PNG or JPEG icon up to 512 KB."); setIcon(null); event.target.value = ""; } else { setIcon(file || null); setError(""); } }} /></label><Field label="What’s new in this release?" multiline value={draft.releaseNotes} maxLength={2000} disabled={busy} onChange={value => update("releaseNotes", value)} placeholder="Bug fixes, new features, and improvements…" /><p className={styles.hint}>Your current app stays live until you publish. Version, package ID, size, and checksum are read from the APK.</p><button type="submit" disabled={!inspection || busy} className={styles.primaryButton}>{publishing ? <Loader2 size={16} className={styles.spin} /> : <ArrowUpRight size={17} />}{publishing ? "Publishing…" : editing ? "Publish update" : "Publish new app"}</button></div>
+          <div className={styles.formPanel}><span className={styles.step}>03 / Finishing touches</span><label className={styles.field}><span>App icon <small>Optional · PNG/JPEG · Up to 512 KB</small></span><input type="file" accept="image/png,image/jpeg" disabled={busy} onChange={event => { const file = event.target.files?.[0]; if (file && (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 512 * 1024)) { setError("Choose a PNG or JPEG icon up to 512 KB."); setIcon(null); event.target.value = ""; } else { setIcon(file || null); setError(""); } }} /></label><Field label="What’s new in this release?" multiline value={draft.releaseNotes} maxLength={2000} disabled={busy} onChange={value => update("releaseNotes", value)} placeholder="Bug fixes, new features, and improvements…" /><p className={styles.hint}>Your current app stays live until you publish. Version, package ID, size, and checksum are read from the APK.</p><button type="submit" disabled={!inspection || busy} className={styles.primaryButton}>{publishing ? <Loader2 size={16} className={styles.spin} /> : <ArrowUpRight size={17} />}{publishing ? (checking ? "Checking publication..." : "Publishing...") : editing ? "Publish update" : "Publish new app"}</button></div>
         </div>
       </div>
     </form>

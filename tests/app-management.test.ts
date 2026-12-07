@@ -55,6 +55,8 @@ test("application management requires the owner and rejects cross-origin uploads
   assert.equal(cross.status, 403);
   const listed = await (await request("/api/admin/apps")).json();
   assert.equal(listed.apps.length, 4);
+  assert.equal((await request(`/api/admin/apps/publish-status?slug=${slug}&releaseId=00000000-0000-0000-0000-000000000001`, undefined, false)).status, 401);
+  assert.equal((await request("/api/admin/apps/publish-status?slug=invalid/slug&releaseId=invalid")).status, 400);
 });
 
 test("multi-part APK upload reads actual Android metadata and stays private before publish", async () => {
@@ -69,6 +71,7 @@ test("multi-part APK upload reads actual Android metadata and stays private befo
   assert.equal(inspection.size, binary.length);
   assert.equal(inspection.sha256, createHash("sha256").update(binary).digest("hex").toUpperCase());
   firstRelease = id;
+  assert.equal((await (await request(`/api/admin/apps/publish-status?slug=${slug}&releaseId=${id}`)).json()).published, false);
   assert.equal((await fetch(`${origin}/downloads/${slug}/${id}.apk`)).status, 404);
   const unpublished = await (await fetch(`${origin}/apps/${slug}`)).text();
   assert.ok(!unpublished.includes(metadata.tagline));
@@ -83,6 +86,14 @@ test("publishing adds the new app, page, sitemap entry, icon, and complete APK d
   revision = app.revision;
   assert.equal(app.project.version, "2.0");
   assert.equal(app.releases.length, 1);
+  const confirmed = await (await request(`/api/admin/apps/publish-status?slug=${slug}&releaseId=${firstRelease}`)).json();
+  assert.equal(confirmed.published, true);
+  assert.equal(confirmed.app.revision, revision);
+  const retried = await request("/api/admin/apps", { ...metadata, uploadId: firstRelease, iconData });
+  assert.equal(retried.status, 200);
+  const sameRelease = (await retried.json()).app;
+  assert.equal(sameRelease.revision, revision);
+  assert.equal(sameRelease.releases.length, 1);
   const home = await (await fetch(`${origin}/`)).text();
   assert.ok(home.includes(metadata.name));
   assert.ok(home.includes("New app"));
