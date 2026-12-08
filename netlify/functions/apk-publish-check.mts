@@ -1,4 +1,5 @@
 import { readPublishInvocation } from "../../lib/app-publish-invocation";
+// Native ESM entry point preserves ESM-only dependency imports in the bundle.
 import { getAppRecord } from "../../lib/app-storage";
 import { requireGitHubConfig } from "../../lib/github-releases";
 import type { PublishJob } from "../../lib/app-publish-jobs";

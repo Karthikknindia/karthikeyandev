@@ -85,7 +85,7 @@ The request context supplies the client IP and approximate country, region, and 
 
 Each event is stored independently with an idempotency key, avoiding lost updates to shared counters. Reports read up to 5,000 events; the UI and export clearly show when a range is incomplete. Use a shorter range for complete totals if the limit is reached. At sustained higher traffic, migrate to an indexed analytics database rather than increasing this limit indefinitely. Netlify Blobs and Functions usage counts toward your hosting plan.
 
-The scheduled function `netlify/functions/analytics-retention.ts` removes events older than 90 days and expired login-attempt buckets daily at 03:00 UTC. Confirm that function appears in Netlify after deploying. Scheduled functions run on the published deployment. Ordinary `next dev` / `next start` uses `.data/analytics` for local storage; the scheduled cleanup does not run automatically locally. Test data uses a separate temporary directory and is removed after tests.
+The scheduled function `netlify/functions/analytics-retention.mts` removes events older than 90 days and expired login-attempt buckets daily at 03:00 UTC. Confirm that function appears in Netlify after deploying. Scheduled functions run on the published deployment. Ordinary `next dev` / `next start` uses `.data/analytics` for local storage; the scheduled cleanup does not run automatically locally. Test data uses a separate temporary directory and is removed after tests.
 
 ### What the numbers mean
 
@@ -166,6 +166,8 @@ Public download buttons and admin release history link directly to GitHub. Exist
 The default provider stays `blobs` until `APK_RELEASE_PROVIDER=github` is configured. An enabled GitHub provider with missing credentials fails with a setup message rather than silently publishing to Netlify. APK uploads, metadata, analytics and website requests still use Netlify resources; direct APK downloads use GitHub. Local GitHub publishing runs synchronously because ordinary `next dev`/`next start` does not run Netlify background functions.
 
 The GitHub integration tests use a mocked GitHub API and isolated production Next.js servers; they do not create real releases. A live test requires configuring the token and deploying to Netlify.
+
+Native Netlify function entry points use `.mts` to preserve ES module output. Their dependency graph includes `jose` v6, which is ESM-only. A CommonJS `.cjs` bundle can fail during startup with `ERR_REQUIRE_ESM` before the handler logs or updates a job, even when a newer local Node runtime loads it successfully. Keep all three native function entry points as `.mts`. Run `npm run test:functions` to bundle their native ESM entry points using esbuild (also used by Netlify) and load them with CommonJS-to-ESM loading disabled. The function URLs remain unchanged by the extension.
 
 After deploying this version once, app additions and APK updates can be published without changing source code or redeploying the site:
 

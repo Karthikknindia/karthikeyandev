@@ -1,4 +1,5 @@
 import type { Config } from "@netlify/functions";
+// .mts keeps this native ESM: jose v6 cannot be required by older Lambda runtimes.
 import { runPublicationJob } from "../../lib/app-publish-jobs";
 import { readPublishInvocation } from "../../lib/app-publish-invocation";
 

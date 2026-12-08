@@ -1,4 +1,5 @@
 import { pruneRecords } from "../../lib/analytics-storage";
+// This function also loads the publisher and its ESM-only jose dependency.
 import { pruneApkUploads } from "../../lib/app-releases";
 import { prunePublicationJobs } from "../../lib/app-publish-jobs";
 
