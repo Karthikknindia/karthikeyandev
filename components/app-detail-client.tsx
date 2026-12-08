@@ -25,6 +25,7 @@ import { cn, formatBytes } from "@/lib/utils";
 import { PhoneMockup } from "@/components/device-mockups";
 import { ShareButton } from "@/components/share-button";
 import { ApkDownloadModal } from "@/components/apk-download-modal";
+import { ScreenshotGallery } from "@/components/screenshot-gallery";
 import { AppReleaseBanner } from "@/components/app-release-notice";
 
 export function AppDetailClient({ app }: { app: MobileAppProject }) {
@@ -205,35 +206,7 @@ export function AppDetailClient({ app }: { app: MobileAppProject }) {
             </motion.div>
           </section>
 
-          {/* Screenshot Gallery (shown when screenshots exist) */}
-          {app.screenshots.length > 0 && (
-            <section className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-zinc-900/60 p-6 sm:p-8">
-              <h2 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
-                Screenshot Gallery
-              </h2>
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {app.screenshots.map((shot) => (
-                  <figure
-                    key={shot.src}
-                    className="overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-zinc-950"
-                  >
-                    <div className="relative aspect-[9/16]">
-                      <Image
-                        src={shot.src}
-                        alt={shot.alt}
-                        fill
-                        loading="lazy"
-                        className="object-cover"
-                      />
-                    </div>
-                    <figcaption className="p-3 text-xs text-zinc-300">
-                      {shot.caption}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </section>
-          )}
+          {app.screenshots.length > 0 && <ScreenshotGallery key={app.slug} shots={app.screenshots} />}
 
           {/* Key Features Showcase */}
           <section className="rounded-3xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-zinc-900/60 p-6 sm:p-8 backdrop-blur-xl">

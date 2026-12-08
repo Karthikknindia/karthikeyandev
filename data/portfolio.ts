@@ -218,7 +218,13 @@ export const mobileApps: MobileAppProject[] = [
         reason: "Provides tactile feedback and smooth background execution.",
       },
     ],
-    screenshots: [],
+    screenshots: [
+      { src: "/screenshots/ai-life-assistant-home.webp", alt: "Assistant dashboard with daily briefing, reminders and budget shortcuts", caption: "Daily overview and quick actions" },
+      { src: "/screenshots/ai-life-assistant-reminders.webp", alt: "Reminders and Alerts screen with upcoming, habit and completed filters", caption: "Reminders and habits" },
+      { src: "/screenshots/ai-life-assistant-expenses.webp", alt: "Expense tracker screen", caption: "Expense tracker" },
+      { src: "/screenshots/ai-life-assistant-chat.webp", alt: "AI assistant conversation screen", caption: "AI assistant conversation" },
+      { src: "/screenshots/ai-life-assistant-entry.webp", alt: "Expense categories and payment methods screen", caption: "Expense categories and payment methods" },
+    ],
     theme: {
       accentHex: "#8B5CF6",
       secondaryHex: "#06B6D4",
@@ -296,7 +302,13 @@ export const mobileApps: MobileAppProject[] = [
         reason: "Keeps scheduled release notifications active across device restarts.",
       },
     ],
-    screenshots: [],
+    screenshots: [
+      { src: "/screenshots/movie-tracker-dashboard.webp", alt: "Watchlist dashboard with trending posters and planned movies", caption: "Watchlist overview" },
+      { src: "/screenshots/movie-tracker-explore.webp", alt: "Explore Movies screen with search, ratings and movie summaries", caption: "Explore movies" },
+      { src: "/screenshots/movie-tracker-series.webp", alt: "Explore TV shows screen", caption: "Explore TV shows" },
+      { src: "/screenshots/movie-tracker-history.webp", alt: "Monthly watch history screen", caption: "Monthly watch history" },
+      { src: "/screenshots/movie-tracker-library.webp", alt: "Personal movie library screen", caption: "Personal movie library" },
+    ],
     theme: {
       accentHex: "#EF4444",
       secondaryHex: "#A855F7",
@@ -374,7 +386,13 @@ export const mobileApps: MobileAppProject[] = [
         reason: "Supports recurring rent or household settlement alerts.",
       },
     ],
-    screenshots: [],
+    screenshots: [
+      { src: "/screenshots/room-mate-dashboard.webp", alt: "Room dashboard showing water stock, deliveries and shared assets", caption: "Shared room overview" },
+      { src: "/screenshots/room-mate-equipment.webp", alt: "Room Equipment screen showing inventory totals and the Add Equipment button", caption: "Shared equipment inventory" },
+      { src: "/screenshots/room-mate-settings.webp", alt: "Room preferences and sync screen", caption: "Room preferences and sync" },
+      { src: "/screenshots/room-mate-delivery.webp", alt: "Record a water delivery screen", caption: "Record a water delivery" },
+      { src: "/screenshots/room-mate-add-equipment.webp", alt: "Add equipment and warranty details screen", caption: "Add equipment and warranty details" },
+    ],
     theme: {
       accentHex: "#10B981",
       secondaryHex: "#14B8A6",
@@ -451,7 +469,13 @@ export const mobileApps: MobileAppProject[] = [
         reason: "Supports app connectivity and update checks when online.",
       },
     ],
-    screenshots: [],
+    screenshots: [
+      { src: "/screenshots/walletbook-transactions.webp", alt: "Daily transaction overview screen", caption: "Daily transaction overview" },
+      { src: "/screenshots/walletbook-expense.webp", alt: "Expense entry screen", caption: "Expense entry" },
+      { src: "/screenshots/walletbook-income.webp", alt: "Income entry screen", caption: "Income entry" },
+      { src: "/screenshots/walletbook-stats.webp", alt: "Monthly income and expense totals screen", caption: "Monthly income and expense totals" },
+      { src: "/screenshots/walletbook-settings.webp", alt: "Backup and restore settings screen", caption: "Backup and restore settings" },
+    ],
     theme: {
       accentHex: "#3B82F6",
       secondaryHex: "#F59E0B",

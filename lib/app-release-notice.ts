@@ -5,9 +5,12 @@ export const NEW_RELEASE_DAYS = 30;
 
 export function projectWithReleaseInfo(record: ManagedApp, bundled?: MobileAppProject): MobileAppProject {
   const latest = record.releases[0];
-  if (!latest) return record.project;
+  const project = !record.project.screenshots?.length && bundled?.screenshots.length
+    ? { ...record.project, screenshots: bundled.screenshots }
+    : record.project;
+  if (!latest) return project;
   const previous = record.releases[1]?.version || bundled?.version || null;
-  return { ...record.project, releaseInfo: { publishedAt: latest.publishedAt, previousVersion: previous, kind: previous ? "update" : "new", notes: latest.notes } };
+  return { ...project, releaseInfo: { publishedAt: latest.publishedAt, previousVersion: previous, kind: previous ? "update" : "new", notes: latest.notes } };
 }
 
 export function recentRelease(app: MobileAppProject, asOf: string) {
