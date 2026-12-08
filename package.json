@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "admin:setup": "node scripts/setup-admin.mjs",
     "test:analytics": "node --test tests/analytics-summary.test.ts tests/analytics-api.test.ts tests/analytics-storage.test.ts",
-    "test:apps": "node --test tests/app-management.test.ts tests/app-release-notice.test.ts tests/app-publish-client.test.ts tests/netlify-blob-fetch.test.ts tests/github-releases.test.ts tests/github-publishing.test.ts"
+    "test:apps": "node --test tests/app-management.test.ts tests/app-release-notice.test.ts tests/app-publish-client.test.ts tests/netlify-blob-fetch.test.ts tests/github-releases.test.ts tests/github-publishing.test.ts tests/publish-worker.test.ts"
   },
   "dependencies": {
     "@devicefarmer/adbkit-apkreader": "^4.0.0",

@@ -55,7 +55,7 @@ export function AdminAppManager() {
     try {
       const result = await checkPublication(draft.slug, uploadId, publishJobId || undefined);
       if (result.published && result.app) await published(result.app);
-      else if (result.job?.state === "failed") setError(result.job.error);
+      else if (result.job?.state === "failed" || result.job?.delayed) setError(result.job.error);
       else if (result.job) setError("Your APK is still being published to GitHub. Keep this page open and check again shortly.");
       else setError("This release is not published yet. You can retry Publish with the uploaded APK.");
     } catch { setError("Publication status is temporarily unavailable. Keep this page open and check again; you do not need to choose the APK again."); }

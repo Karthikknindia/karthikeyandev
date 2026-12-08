@@ -78,3 +78,22 @@ test("a pending job that exceeds the polling window keeps the upload available",
   globalThis.fetch = async () => json({ job: { state: "running" } });
   await assert.rejects(() => waitForPublication("test-app", "upload-id", "job-id", { attempts: 1, wait: async () => {} }), /uploaded APK is still selected/);
 });
+
+test("startup check errors are preserved instead of hidden behind generic recovery", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return json({ error: "Publishing worker authentication failed. Check ADMIN_SESSION_SECRET.", confirmedFailure: true }, 503); };
+  await assert.rejects(() => publishWithConfirmation(draft), /worker authentication failed/);
+  assert.equal(calls, 1);
+});
+
+test("a queued worker that never starts stops polling with its actionable error", async () => {
+  globalThis.fetch = async () => json({ job: { state: "queued", delayed: true, error: "The publishing worker has not started after one minute." } });
+  await assert.rejects(() => waitForPublication("test-app", "upload-id", "job-id", { wait: async () => {} }), /has not started/);
+});
+
+test("the polling time limit includes time spent waiting for status responses", async () => {
+  let elapsed = 0, calls = 0;
+  globalThis.fetch = async () => { calls++; elapsed += 20000; return json({ job: { state: "running" } }); };
+  await assert.rejects(() => waitForPublication("test-app", "upload-id", "job-id", { now: () => elapsed, timeoutMs: 30000, wait: async () => {} }), /uploaded APK is still selected/);
+  assert.equal(calls, 2);
+});

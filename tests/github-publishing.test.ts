@@ -98,4 +98,9 @@ test("background status exposes only the matching job's state and safe error", a
   assert.doesNotMatch(JSON.stringify(status), /PRIVATE_ICON|PRIVATE_DRAFT/);
   const other = await request(`/api/admin/apps/publish-status?slug=${slug}&releaseId=${randomUUID()}&jobId=${id}`);
   assert.equal((await other.json()).job, undefined);
+  await writeFile(path.join(jobDirectory, id), JSON.stringify({ id, uploadId, slug, state: "queued", createdAt: new Date(Date.now() - 120000).toISOString(), body: { name: "PRIVATE_DRAFT" } }));
+  const delayed = await (await request(`/api/admin/apps/publish-status?slug=${slug}&releaseId=${uploadId}&jobId=${id}`)).json();
+  assert.equal(delayed.job.state, "queued"); assert.equal(delayed.job.delayed, true);
+  assert.match(delayed.job.error, /worker has not started/);
+  assert.doesNotMatch(JSON.stringify(delayed), /PRIVATE_DRAFT/);
 });
