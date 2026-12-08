@@ -13,6 +13,11 @@ globalThis.fetch = async (input, init = {}) => {
   appendFileSync(process.env.APK_TEST_LOG, JSON.stringify({ method, path: pathname }) + "\n");
   if (new Headers(init.headers).get("authorization") !== "Bearer fake-test-token") return json({}, 401);
   if (pathname === prefix && method === "GET") return json({ private: false });
+  const assetMatch = new RegExp("^" + prefix + "/releases/assets/(\\d+)$").exec(pathname);
+  if (assetMatch && method === "GET") {
+    const asset = releases.flatMap(item => item.assets).find(item => item.id === Number(assetMatch[1]));
+    return asset ? json(asset) : json({}, 404);
+  }
   if (pathname.startsWith(prefix + "/releases/tags/")) {
     const release = releases.find(item => !item.draft && item.tag_name === pathname.split("/").pop());
     return release ? json(release) : json({}, 404);
@@ -35,10 +40,14 @@ globalThis.fetch = async (input, init = {}) => {
       const bytes = Buffer.from(init.body);
       const name = url.searchParams.get("name");
       if (release.assets.some(item => item.name === name)) return json({}, 422);
-      const asset = { id: release.id * 100, name, state: "uploaded", size: bytes.length, digest: "sha256:" + createHash("sha256").update(bytes).digest("hex"), browser_download_url: `https://github.com/Karthikknindia/appReleases/releases/download/${release.tag_name}/${name}` };
+      const asset = { id: release.id * 100, name, state: "uploaded", size: bytes.length, digest: "sha256:" + createHash("sha256").update(bytes).digest("hex"), browser_download_url: `https://github.com/Karthikknindia/appReleases/releases/download/untagged-${release.id}/${name}` };
       release.assets.push(asset); return json(asset, 201);
     }
-    if (!match[2] && method === "PATCH") { Object.assign(release, JSON.parse(init.body)); return json(release); }
+    if (!match[2] && method === "PATCH") {
+      Object.assign(release, JSON.parse(init.body));
+      if (!release.draft) for (const asset of release.assets) asset.browser_download_url = `https://github.com/Karthikknindia/appReleases/releases/download/${release.tag_name}/${asset.name}`;
+      return json(release);
+    }
   }
   throw new Error(`Unexpected GitHub test request: ${method} ${pathname}`);
 };

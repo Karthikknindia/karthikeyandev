@@ -85,11 +85,21 @@ export async function publishGitHubApk(input: { id: string; slug: string; name: 
       asset = (await checked<Asset[]>(await github(`${base}/releases/${release.id}/assets?per_page=100`))).find(item => item.name === input.filename);
     } else asset = await checked<Asset>(uploaded);
   }
-  if (!asset || asset.state !== "uploaded") throw new GitHubReleaseError("GitHub has not finished receiving this APK. Wait a moment, then retry Publish with the same upload.");
-  if (asset.size !== input.inspection.size || asset.digest?.toLowerCase() !== `sha256:${input.inspection.sha256.toLowerCase()}`) throw new GitHubReleaseError("The GitHub APK size or SHA-256 did not match the inspected file. Publication was stopped.");
-  const expected = `https://github.com/${repository}/releases/download/${tag}/${input.filename}`;
-  if (!safeGitHubDownload(asset.browser_download_url) || asset.browser_download_url.toLowerCase() !== expected.toLowerCase()) throw new GitHubReleaseError("GitHub returned an unexpected APK download URL. Publication was stopped.");
+  function verifyAsset(value: Asset | undefined) {
+    if (!value || value.state !== "uploaded") throw new GitHubReleaseError("GitHub has not finished receiving this APK. Wait a moment, then retry Publish with the same upload.");
+    if (!Number.isSafeInteger(value.id) || value.id <= 0 || value.name !== input.filename || value.size !== input.inspection.size || value.digest?.toLowerCase() !== `sha256:${input.inspection.sha256.toLowerCase()}`) throw new GitHubReleaseError("The GitHub APK size or SHA-256 did not match the inspected file. Publication was stopped.");
+    return value;
+  }
+  asset = verifyAsset(asset);
+  const assetId = asset.id;
+  if (release.tag_name !== tag) throw new GitHubReleaseError("GitHub returned an unexpected release tag. Publication was stopped.");
+  // A draft can use /download/untagged-.../ until GitHub creates its tag.
+  // Verify the file before publishing, then retrieve the SAME asset's final URL.
   if (release.draft) release = await checked<Release>(await github(`${base}/releases/${release.id}`, { method: "PATCH", body: JSON.stringify({ draft: false, make_latest: "false" }) }));
   if (release.draft) throw new GitHubReleaseError("GitHub has not made the release public yet. Retry Publish with the same upload.");
+  asset = verifyAsset(await checked<Asset>(await github(`${base}/releases/assets/${assetId}`)));
+  if (asset.id !== assetId || release.tag_name !== tag) throw new GitHubReleaseError("GitHub returned an unexpected published asset. Publication was stopped.");
+  const expected = `https://github.com/${repository}/releases/download/${tag}/${input.filename}`;
+  if (!safeGitHubDownload(asset.browser_download_url) || asset.browser_download_url.toLowerCase() !== expected.toLowerCase()) throw new GitHubReleaseError("GitHub returned an unexpected APK download URL after publication. Retry Publish to confirm the final asset URL.");
   return { url: asset.browser_download_url, repository, releaseId: release.id, assetId: asset.id, tag };
 }

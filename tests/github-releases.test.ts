@@ -35,6 +35,44 @@ test("digest mismatches cannot publish a GitHub draft or return a download link"
   assert.equal(mutations, 0);
 });
 
+test("a retry reuses the uploaded draft APK and fetches its final URL after publishing", async () => {
+  const tag = `${input.slug}-${input.id}`;
+  let draft = true, patches = 0, refreshes = 0;
+  const asset = { id: 100, name: input.filename, state: "uploaded", size: input.inspection.size, digest: `sha256:${input.inspection.sha256}` };
+  globalThis.fetch = async (url, init) => {
+    const pathname = new URL(String(url)).pathname;
+    if (pathname.endsWith("/appReleases")) return Response.json({ private: false });
+    if (pathname.includes("/tags/")) return draft ? Response.json({}, { status: 404 }) : Response.json({ id: 1, draft, tag_name: tag });
+    if (pathname.endsWith("/releases")) return Response.json([{ id: 1, draft, tag_name: tag }]);
+    if (pathname.endsWith("/releases/1/assets")) return Response.json([{ ...asset, browser_download_url: `https://github.com/Karthikknindia/appReleases/releases/download/${draft ? "untagged-draft" : tag}/${input.filename}` }]);
+    if (init?.method === "PATCH") { draft = false; patches++; return Response.json({ id: 1, draft, tag_name: tag }); }
+    if (pathname.endsWith("/releases/assets/100")) {
+      assert.equal(draft, false); refreshes++;
+      return Response.json({ ...asset, browser_download_url: `https://github.com/Karthikknindia/appReleases/releases/download/${tag}/${input.filename}` });
+    }
+    assert.fail(`Unexpected request: ${init?.method || "GET"} ${pathname}`);
+  };
+  const result = await publishGitHubApk(input, Buffer.alloc(100));
+  assert.match(result.url, new RegExp(`/download/${tag}/`));
+  assert.doesNotMatch(result.url, /untagged/);
+  assert.equal(patches, 1); assert.equal(refreshes, 1);
+  assert.equal((await publishGitHubApk(input, Buffer.alloc(100))).assetId, 100);
+  assert.equal(patches, 1); assert.equal(refreshes, 2);
+});
+
+test("an unsafe refreshed URL is rejected even after the draft becomes public", async () => {
+  const tag = `${input.slug}-${input.id}`;
+  const asset = { id: 100, name: input.filename, state: "uploaded", size: input.inspection.size, digest: `sha256:${input.inspection.sha256}`, browser_download_url: "https://evil.test/app.apk" };
+  globalThis.fetch = async url => {
+    const pathname = new URL(String(url)).pathname;
+    if (pathname.endsWith("/appReleases")) return Response.json({ private: false });
+    if (pathname.includes("/tags/")) return Response.json({ id: 1, draft: false, tag_name: tag });
+    if (pathname.endsWith("/releases/1/assets")) return Response.json([asset]);
+    return Response.json(asset);
+  };
+  await assert.rejects(() => publishGitHubApk(input, Buffer.alloc(100)), /unexpected APK download URL after publication/);
+});
+
 test("upstream credentials and response bodies are not exposed in publishing errors", async () => {
   globalThis.fetch = async () => new Response("test-secret-token PRIVATE RESPONSE", { status: 403 });
   await assert.rejects(() => publishGitHubApk(input, Buffer.alloc(100)), error => {
