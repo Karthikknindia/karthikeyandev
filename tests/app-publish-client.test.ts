@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { afterEach, test } from "node:test";
-import { AdminAppRequestError, publishWithConfirmation } from "../lib/app-publish-client.ts";
+import { AdminAppRequestError, publishWithConfirmation, waitForPublication } from "../lib/app-publish-client.ts";
 
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
@@ -51,4 +51,30 @@ test("unconfirmed failures preserve the upload and do not claim the release is u
 test("a failed status lookup cannot be presented as a successful publish", async () => {
   globalThis.fetch = (async () => json({}, 503)) as typeof fetch;
   await assert.rejects(() => publishWithConfirmation(draft), /has not confirmed publication/);
+});
+
+test("a queued background publish waits for confirmation before reporting success", async () => {
+  const requests: string[] = [];
+  globalThis.fetch = async input => { requests.push(String(input)); return requests.length === 1 ? json({ pending: true, jobId: "job-123" }, 202) : json({ published: true, app }); };
+  let job = "";
+  assert.equal((await publishWithConfirmation(draft, id => { job = id || ""; })).app.revision, "saved-revision");
+  assert.equal(job, "job-123");
+  assert.match(requests[1], /jobId=job-123/);
+});
+
+test("polling tolerates transient status outages and returns only a confirmed app", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; if (calls === 1) throw new TypeError("Offline"); return calls === 2 ? json({ job: { state: "running" } }) : json({ published: true, app }); };
+  const result = await waitForPublication("test-app", "upload-id", "job-id", { attempts: 3, wait: async () => {} });
+  assert.equal(result.app.revision, "saved-revision"); assert.equal(calls, 3);
+});
+
+test("GitHub job failures show the actionable error and do not claim success", async () => {
+  globalThis.fetch = async () => json({ job: { state: "failed", error: "GitHub rejected publishing access.", errorStatus: 503 } });
+  await assert.rejects(() => waitForPublication("test-app", "upload-id", "job-id", { attempts: 1, wait: async () => {} }), /GitHub rejected publishing access/);
+});
+
+test("a pending job that exceeds the polling window keeps the upload available", async () => {
+  globalThis.fetch = async () => json({ job: { state: "running" } });
+  await assert.rejects(() => waitForPublication("test-app", "upload-id", "job-id", { attempts: 1, wait: async () => {} }), /uploaded APK is still selected/);
 });

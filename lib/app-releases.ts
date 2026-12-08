@@ -4,6 +4,7 @@ import { getAdminApps } from "./app-catalog";
 import { commitManagedApp, getAppBinary, getAppRecord, listAppRecords, putAppBinary, putAppRecord, removeAppObject } from "./app-storage";
 import { APK_CHUNK_BYTES, APK_MAX_BYTES, UPLOAD_LIFETIME_MS, validId, validSlug, type AdminApp, type ApkRelease, type ApkUpload, type ManagedApp } from "./apps-types";
 import { inspectApk } from "./apk-inspection";
+import { apkReleaseDestination, publishGitHubApk, requireGitHubConfig } from "./github-releases";
 
 export class AppManagementError extends Error { constructor(message: string, public status = 400) { super(message); } }
 const field = (body: Record<string, unknown>, key: string, max: number, required = true) => {
@@ -13,6 +14,7 @@ const field = (body: Record<string, unknown>, key: string, max: number, required
 };
 
 export async function beginApkUpload(body: Record<string, unknown>) {
+  if (apkReleaseDestination().provider === "github") requireGitHubConfig();
   const slug = field(body, "slug", 60);
   const filename = field(body, "filename", 150);
   const size = Number(body.size);
@@ -115,11 +117,16 @@ export async function publishApk(body: Record<string, unknown>) {
   const now = new Date().toISOString();
   const filename = `${upload.slug}-v${inspection.version.replace(/[^a-zA-Z0-9._-]/g, "-")}.apk`;
   const release: ApkRelease = { ...inspection, id, filename, notes, publishedAt: now };
+  if (apkReleaseDestination().provider === "github") {
+    const binary = await getAppBinary(`releases/${upload.slug}/${id}.apk`);
+    if (!binary) throw new AppManagementError("The staged APK is unavailable. Upload it again.", 410);
+    release.github = await publishGitHubApk({ id, slug: upload.slug, name, filename, notes, inspection }, binary);
+  }
   const project: MobileAppProject = {
     ...(existing?.project || mobileApps[0]),
     slug: upload.slug, name, apkLabel: name, category, tagline, shortDescription, detailedDescription, features, techStack,
     order: existing?.project.order || String(Math.max(0, ...catalog.map(app => Number(app.project.order))) + 1).padStart(2, "0"),
-    icon: iconPath, apkPath: `/downloads/${upload.slug}/${id}.apk`, externalDownloadUrl: undefined,
+    icon: iconPath, apkPath: `/downloads/${upload.slug}/${id}.apk`, externalDownloadUrl: release.github?.url,
     apkFileName: filename, version: inspection.version, versionCode: inspection.versionCode,
     packageName: inspection.packageName, fileSizeBytes: inspection.size, minAndroid: sdkLabel(inspection.minSdk), targetAndroid: sdkLabel(inspection.targetSdk), sha256: inspection.sha256,
     featured: existing?.project.featured || false,
@@ -141,7 +148,9 @@ export async function pruneApkUploads() {
     if (!upload || Date.now() - Date.parse(upload.createdAt) < 24 * 60 * 60 * 1000) continue;
     const app = await getAppRecord<ManagedApp>(`apps/${upload.slug}`);
     const objects = Array.from({ length: upload.chunkCount }, (_, index) => `chunks/${upload.id}/${index}`);
-    if (!app?.releases.some(release => release.id === upload.id)) objects.push(`releases/${upload.slug}/${upload.id}.apk`, `icons/${upload.id}`, `icon-metadata/${upload.id}`);
+    const published = app?.releases.find(release => release.id === upload.id);
+    if (!published || published.github) objects.push(`releases/${upload.slug}/${upload.id}.apk`);
+    if (!published) objects.push(`icons/${upload.id}`, `icon-metadata/${upload.id}`);
     for (let i = 0; i < objects.length; i += 20) await Promise.all(objects.slice(i, i + 20).map(removeAppObject));
     await removeAppObject(key);
     removed++;

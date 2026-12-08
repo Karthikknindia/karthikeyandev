@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { downloadHeaders, validId, validSlug, type ManagedApp } from "../../lib/apps-types.ts";
+import { downloadHeaders, safeGitHubDownload, validId, validSlug, type ManagedApp } from "../../lib/apps-types.ts";
 
 interface EdgeContext { deploy: { context: string }; next(): Promise<Response> }
 
@@ -17,6 +17,9 @@ export default async function handler(request: Request, context: EdgeContext) {
     if (legacy) return app ? new Response(null, { status: 302, headers: { Location: app.project.apkPath!, "Cache-Control": "no-store" } }) : context.next();
     const release = app?.releases.find(item => item.id === match![2]);
     if (!release) return new Response("Release not found", { status: 404 });
+    if (release.github) return safeGitHubDownload(release.github.url)
+      ? new Response(null, { status: 302, headers: { Location: release.github.url, "Cache-Control": "no-store" } })
+      : new Response("Release download unavailable", { status: 503 });
     const headers = downloadHeaders(release);
     if (request.headers.get("if-none-match") === headers.ETag) return new Response(null, { status: 304, headers: { ETag: headers.ETag } });
     if (request.method === "HEAD") return new Response(null, { headers });

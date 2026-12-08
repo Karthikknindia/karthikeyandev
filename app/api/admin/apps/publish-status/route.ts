@@ -2,6 +2,7 @@ import { requireAppAdmin, appApiError } from "@/lib/app-api";
 import { getAppRecord } from "@/lib/app-storage";
 import { validId, validSlug, type ManagedApp } from "@/lib/apps-types";
 import { jsonResponse } from "@/lib/api-utils";
+import { publicationJobStatus } from "@/lib/app-publish-jobs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ export async function GET(request: Request) {
   try {
     const app = await getAppRecord<ManagedApp>(`apps/${slug}`);
     const published = Boolean(app?.releases.some(release => release.id === releaseId));
-    return jsonResponse({ published, ...(published ? { app } : {}) });
+    const jobId = params.get("jobId");
+    const job = !published && jobId ? await publicationJobStatus(jobId, slug, releaseId) : null;
+    return jsonResponse({ published, ...(published ? { app } : {}), ...(job ? { job } : {}) });
   } catch (error) { return appApiError(error); }
 }

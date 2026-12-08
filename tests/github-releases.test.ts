@@ -1,0 +1,59 @@
+import { strict as assert } from "node:assert";
+import { afterEach, beforeEach, test } from "node:test";
+import { randomUUID } from "node:crypto";
+import { SignJWT } from "jose";
+import { publishGitHubApk, requireGitHubConfig } from "../lib/github-releases.ts";
+import { safeGitHubDownload } from "../lib/apps-types.ts";
+import { authorizePublishJob, signPublishJob } from "../lib/app-publish-job-token.ts";
+
+const originalFetch = globalThis.fetch;
+const keys = ["APK_RELEASE_PROVIDER", "APK_GITHUB_REPOSITORY", "APK_GITHUB_TOKEN", "ADMIN_SESSION_SECRET"] as const;
+const saved = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+beforeEach(() => { process.env.APK_RELEASE_PROVIDER = "github"; process.env.APK_GITHUB_REPOSITORY = "Karthikknindia/appReleases"; process.env.APK_GITHUB_TOKEN = "test-secret-token"; process.env.ADMIN_SESSION_SECRET = "a".repeat(48); });
+afterEach(() => { globalThis.fetch = originalFetch; for (const key of keys) { if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key]; } });
+const input = { id: randomUUID(), slug: "test-app", name: "Test App", filename: "test-app-v1.apk", notes: "Notes", inspection: { packageName: "com.test.app", version: "1", versionCode: 1, minSdk: 24, targetSdk: 36, sha256: "a".repeat(64), size: 100, permissions: [] } };
+
+test("missing publishing credentials fail before contacting GitHub", () => {
+  delete process.env.APK_GITHUB_TOKEN;
+  assert.throws(requireGitHubConfig, /Add APK_GITHUB_TOKEN/);
+});
+
+test("private repositories are rejected for anonymous APK downloads", async () => {
+  globalThis.fetch = async () => Response.json({ private: true });
+  await assert.rejects(() => publishGitHubApk(input, Buffer.alloc(100)), /must be public/);
+});
+
+test("digest mismatches cannot publish a GitHub draft or return a download link", async () => {
+  let mutations = 0;
+  globalThis.fetch = async (url, init) => {
+    if (init?.method === "PATCH" || init?.method === "POST") mutations++;
+    if (String(url).endsWith("/appReleases")) return Response.json({ private: false });
+    if (String(url).includes("/tags/")) return Response.json({ id: 1, draft: true, tag_name: `test-app-${input.id}` });
+    return Response.json([{ id: 1, name: input.filename, state: "uploaded", size: 100, digest: "sha256:wrong", browser_download_url: "https://github.com/Karthikknindia/appReleases/releases/download/tag/app.apk" }]);
+  };
+  await assert.rejects(() => publishGitHubApk(input, Buffer.alloc(100)), /SHA-256 did not match/);
+  assert.equal(mutations, 0);
+});
+
+test("upstream credentials and response bodies are not exposed in publishing errors", async () => {
+  globalThis.fetch = async () => new Response("test-secret-token PRIVATE RESPONSE", { status: 403 });
+  await assert.rejects(() => publishGitHubApk(input, Buffer.alloc(100)), error => {
+    assert.ok(error instanceof Error); assert.match(error.message, /publishing access/); assert.doesNotMatch(error.message, /test-secret-token|PRIVATE RESPONSE/); return true;
+  });
+});
+
+test("historical download redirects allow only public GitHub APK asset URLs", () => {
+  assert.ok(safeGitHubDownload("https://github.com/Karthikknindia/appReleases/releases/download/tag/app.apk"));
+  for (const url of ["https://evil.test/a.apk", "https://github.com.evil.test/a.apk", "https://secret@github.com/a/b/releases/download/c/d.apk", "http://github.com/a/b/releases/download/c/d.apk", "https://github.com/a/b/releases/download/c/d.apk?token=secret", "javascript:alert(1)"]) assert.equal(safeGitHubDownload(url), false);
+});
+
+test("worker authorization is bound to the exact job and rejects admin-session JWTs", async () => {
+  const id = randomUUID(), token = await signPublishJob(id);
+  assert.equal(await authorizePublishJob(token, id), true);
+  assert.equal(await authorizePublishJob(token, randomUUID()), false);
+  assert.equal(await authorizePublishJob(undefined, id), false);
+  const adminToken = await new SignJWT({}).setProtectedHeader({ alg: "HS256" }).setSubject("owner").setAudience("admin").setIssuer("studio-analytics").setExpirationTime("1h").sign(new TextEncoder().encode(process.env.ADMIN_SESSION_SECRET));
+  assert.equal(await authorizePublishJob(adminToken, id), false);
+  const expired = await new SignJWT({}).setProtectedHeader({ alg: "HS256" }).setSubject(id).setAudience("apk-publish-worker").setIssuer("studio-publisher").setExpirationTime(1).sign(new TextEncoder().encode(process.env.ADMIN_SESSION_SECRET));
+  assert.equal(await authorizePublishJob(expired, id), false);
+});

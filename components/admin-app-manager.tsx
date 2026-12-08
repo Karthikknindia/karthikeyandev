@@ -18,6 +18,8 @@ const json = (body: unknown): RequestInit => ({ method: "POST", headers: { "Cont
 export function AdminAppManager() {
   const router = useRouter();
   const [apps, setApps] = useState<AdminApp[] | null>(null);
+  const [destination, setDestination] = useState<{ provider: string; repository: string; configured: boolean } | null>(null);
+  const [publishJobId, setPublishJobId] = useState("");
   const [editing, setEditing] = useState<AdminApp | null | undefined>(undefined);
   const [draft, setDraft] = useState<AppDraft>(draftFor(null));
   const [apk, setApk] = useState<File | null>(null);
@@ -33,11 +35,11 @@ export function AdminAppManager() {
   const controller = useRef<AbortController | null>(null);
   const busy = uploading || publishing;
 
-  const load = useCallback(() => api("/api/admin/apps").then(body => { setApps(body.apps); }).catch(cause => { setError(cause.message); }), []);
+  const load = useCallback(() => api("/api/admin/apps").then(body => { setApps(body.apps); setDestination(body.destination); }).catch(cause => { setError(cause.message); }), []);
   useEffect(() => { void load(); return () => controller.current?.abort(); }, [load]);
 
   const openEditor = (app: AdminApp | null) => {
-    setEditing(app); setDraft(draftFor(app)); setApk(null); setIcon(null); setInspection(null); setUploadId(""); setProgress(0); setError(""); setSuccess("");
+    setEditing(app); setDraft(draftFor(app)); setApk(null); setIcon(null); setInspection(null); setUploadId(""); setPublishJobId(""); setProgress(0); setError(""); setSuccess("");
   };
   const closeEditor = () => { controller.current?.abort(); setEditing(undefined); setUploading(false); setError(""); };
   const update = (key: keyof AppDraft, value: string) => setDraft(previous => ({ ...previous, [key]: value }));
@@ -51,15 +53,17 @@ export function AdminAppManager() {
   const checkStatus = async () => {
     setPublishing(true); setChecking(true);
     try {
-      const result = await checkPublication(draft.slug, uploadId);
+      const result = await checkPublication(draft.slug, uploadId, publishJobId || undefined);
       if (result.published && result.app) await published(result.app);
+      else if (result.job?.state === "failed") setError(result.job.error);
+      else if (result.job) setError("Your APK is still being published to GitHub. Keep this page open and check again shortly.");
       else setError("This release is not published yet. You can retry Publish with the uploaded APK.");
     } catch { setError("Publication status is temporarily unavailable. Keep this page open and check again; you do not need to choose the APK again."); }
     finally { setPublishing(false); setChecking(false); }
   };
 
   const selectApk = (file: File | undefined) => {
-    setInspection(null); setUploadId(""); setProgress(0); setError("");
+    setInspection(null); setUploadId(""); setPublishJobId(""); setProgress(0); setError("");
     if (!file) { setApk(null); return; }
     if (!file.name.toLowerCase().endsWith(".apk") || file.size > APK_MAX_BYTES || file.size < 100) { setApk(null); setError("Choose an .apk file up to 100 MB."); return; }
     setApk(file);
@@ -99,7 +103,7 @@ export function AdminAppManager() {
       if (icon) {
         iconData = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(",")[1]); reader.onerror = () => reject(new Error("Could not read the selected icon.")); reader.readAsDataURL(icon); });
       }
-      const result = await publishWithConfirmation({ ...draft, uploadId, iconData }, () => setChecking(true));
+      const result = await publishWithConfirmation({ ...draft, uploadId, iconData }, jobId => { setChecking(true); if (jobId) setPublishJobId(jobId); });
       await published(result.app);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Publication could not be confirmed. Check publish status before retrying."); }
     finally { setPublishing(false); setChecking(false); }
@@ -124,6 +128,7 @@ export function AdminAppManager() {
         <div className={styles.releaseColumn}>
           <div className={styles.formPanel}>
             <span className={styles.step}>02 / APK release</span>
+            <p className={styles.hint}>{destination?.provider === "github" ? `Downloads: GitHub Releases (${destination.repository}). ${destination.configured ? "Publishing is configured." : "Add APK_GITHUB_TOKEN in Netlify and redeploy to enable publishing."}` : "Downloads: Netlify storage. Set APK_RELEASE_PROVIDER=github and configure APK_GITHUB_TOKEN in Netlify to use GitHub Releases."}</p>
             <div className={styles.uploadBox}><FileArchive size={28} /><strong>{apk ? apk.name : "Choose your Android APK"}</strong><span>{apk ? formatBytes(apk.size) : "APK files up to 100 MB"}</span><label className={styles.chooseFile}>Choose APK<input type="file" accept=".apk,application/vnd.android.package-archive" disabled={busy} onChange={event => selectApk(event.target.files?.[0])} /></label></div>
             <p className={styles.hint}>You can replace an APK with the same version name and version code. Keep the same package ID and signing key. Lower version codes are not accepted; increase the code for a new release.</p>
             <button type="button" disabled={!apk || busy || Boolean(inspection)} onClick={() => void upload()} className={styles.primaryButton}>{uploading ? <Loader2 size={16} className={styles.spin} /> : inspection ? <CheckCircle2 size={16} /> : <Upload size={16} />}{uploading ? progress >= 95 ? "Inspecting APK…" : `Uploading… ${progress}%` : inspection ? "APK ready to publish" : "Upload & inspect APK"}</button>
@@ -146,7 +151,7 @@ export function AdminAppManager() {
       <dl className={styles.appMetadata}><div><dt>Version</dt><dd>v{app.project.version}</dd></div><div><dt>Android code</dt><dd>{app.project.versionCode}</dd></div><div><dt>APK size</dt><dd>{formatBytes(app.project.fileSizeBytes)}</dd></div></dl>
       <p className={styles.packageName}><Package size={13} />{app.project.packageName}</p>
       {app.updatedAt && <p className={styles.updated}>Updated {new Date(app.updatedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</p>}
-      {app.releases.length > 0 && <details className={styles.history}><summary>Release history ({app.releases.length})</summary>{app.releases.slice(0, 5).map(release => <div key={release.id}><span>v{release.version} · Code {release.versionCode}<small>{new Date(release.publishedAt).toLocaleDateString()}</small></span><a href={`/downloads/${app.project.slug}/${release.id}.apk`} download={release.filename}>APK <ArrowUpRight size={12} /></a>{release.notes && <p>{release.notes}</p>}</div>)}</details>}
+      {app.releases.length > 0 && <details className={styles.history}><summary>Release history ({app.releases.length})</summary>{app.releases.slice(0, 5).map(release => <div key={release.id}><span>v{release.version} · Code {release.versionCode}<small>{new Date(release.publishedAt).toLocaleDateString()}</small></span><a href={release.github?.url || `/downloads/${app.project.slug}/${release.id}.apk`} download={release.filename}>APK <ArrowUpRight size={12} /></a>{release.notes && <p>{release.notes}</p>}</div>)}</details>}
       <div className={styles.appActions}><button type="button" onClick={() => openEditor(app)}><RefreshCw size={14} /> Upload new version</button><Link href={`/apps/${app.project.slug}`} target="_blank" rel="noopener noreferrer">View app <ArrowUpRight size={14} /></Link></div>
     </article>)}</div>}
   </section>;

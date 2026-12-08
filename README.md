@@ -136,6 +136,33 @@ The bundled APK files range from **26.3 MB to 36.8 MB** (~131.6 MiB / ~138 MB to
 
 ### Publish APKs from the admin panel
 
+#### Use GitHub Releases for APK downloads
+
+The configured release repository is [Karthikknindia/appReleases](https://github.com/Karthikknindia/appReleases). Keep it public and ensure it has at least one commit (add a README if it is empty).
+
+1. Create a [fine-grained GitHub personal access token](https://github.com/settings/personal-access-tokens/new). Select resource owner **Karthikknindia**, **Only select repositories > appReleases**, and repository permission **Contents: Read and write**. No access to the website source repository is needed. Renew the token before its expiration.
+2. In Netlify, add these variables with **Functions** scope for the **Production** deploy context:
+
+   ```dotenv
+   APK_RELEASE_PROVIDER=github
+   APK_GITHUB_REPOSITORY=Karthikknindia/appReleases
+   APK_GITHUB_TOKEN=YOUR_FINE_GRAINED_TOKEN
+   ```
+
+   Keep `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` as configured. Never prefix the token with `NEXT_PUBLIC_`, place it in a public repository, or paste it into chat. Use a separate release repository/token for deploy previews if publishing from them is required.
+3. Deploy this code once. Confirm **apk-publish** appears as a **background** function in Netlify, alongside the existing retention and download functions. Background functions are available on current Netlify credit-based plans; legacy plan availability can differ. The function must have the same environment variables and Blobs access as the Next.js server. The admin editor displays the selected destination and whether a token is configured; this does not validate token permissions until publishing.
+4. Continue using **Applications > Upload new version > Upload & inspect APK > Publish update**. Uploads and inspection are staged in Netlify Blobs. Publish queues a signed background job, which transfers the APK to GitHub, checks its size and SHA-256, publishes the GitHub draft, and commits the website's release record. The editor polls for confirmation. If you close the page, the background job continues; refresh the app list later to see its result.
+
+Each upload uses its UUID in the GitHub release tag, so same-version replacements retain distinct URLs. Retries locate an existing draft/asset instead of uploading another copy. The website continues using the previous release if GitHub fails. A GitHub release can remain unreferenced if the final catalog commit loses a revision race; it is not deleted automatically. GitHub drafts left by failed uploads are also preserved for retries.
+
+Public download buttons and admin release history link directly to GitHub. Existing `/downloads/<slug>/<release-id>.apk` links redirect to the matching GitHub asset, including HEAD requests, without proxying APK bytes through Netlify. Click analytics still records download clicks, not completed downloads. GitHub's release asset download count can be checked separately.
+
+**Previously published Netlify APKs and bundled APKs are not migrated automatically.** Re-upload and publish each app (the same version is allowed) to move its current download to GitHub. Older Netlify-hosted release URLs keep working. The retention task removes temporary upload parts, publication jobs, and GitHub-published staged APK copies after 24 hours; GitHub assets and Netlify-hosted published releases are preserved.
+
+The default provider stays `blobs` until `APK_RELEASE_PROVIDER=github` is configured. An enabled GitHub provider with missing credentials fails with a setup message rather than silently publishing to Netlify. APK uploads, metadata, analytics and website requests still use Netlify resources; direct APK downloads use GitHub. Local GitHub publishing runs synchronously because ordinary `next dev`/`next start` does not run Netlify background functions.
+
+The GitHub integration tests use a mocked GitHub API and isolated production Next.js servers; they do not create real releases. A live test requires configuring the token and deploying to Netlify.
+
 After deploying this version once, app additions and APK updates can be published without changing source code or redeploying the site:
 
 1. Sign in at `/admin` and choose **Applications**.

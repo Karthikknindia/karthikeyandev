@@ -22,6 +22,7 @@ export interface ApkRelease extends ApkInspection {
   filename: string;
   publishedAt: string;
   notes: string;
+  github?: { url: string; repository: string; releaseId: number; assetId: number; tag: string };
 }
 
 export interface ManagedApp {
@@ -47,6 +48,13 @@ export interface ApkUpload {
   createdAt: string;
   expectedRevision: string | null;
   inspection?: ApkInspection;
+}
+
+export function safeGitHubDownload(url: string) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" && parsed.hostname === "github.com" && !parsed.port && !parsed.username && !parsed.password && /^\/[^/]+\/[^/]+\/releases\/download\/[^/]+\/[^/]+\.apk$/.test(parsed.pathname) && !parsed.search && !parsed.hash;
+  } catch { return false; }
 }
 
 export function downloadHeaders(release: ApkRelease) {

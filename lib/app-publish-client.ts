@@ -16,13 +16,26 @@ export function uncertainPublish(error: unknown) {
   return !(error instanceof AdminAppRequestError) || error.status === 408 || error.status === 429 || error.status >= 500;
 }
 
-export async function checkPublication(slug: string, releaseId: string) {
+export async function checkPublication(slug: string, releaseId: string, jobId?: string) {
   const query = new URLSearchParams({ slug, releaseId });
+  if (jobId) query.set("jobId", jobId);
   return adminAppApi(`/api/admin/apps/publish-status?${query}`, { signal: AbortSignal.timeout(12000) });
 }
 
-export async function publishWithConfirmation(body: Record<string, unknown>, onChecking: () => void = () => {}) {
-  try { return await adminAppApi("/api/admin/apps", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+export async function waitForPublication(slug: string, releaseId: string, jobId: string, options: { attempts?: number; wait?: () => Promise<void> } = {}) {
+  for (let attempt = 0; attempt < (options.attempts ?? 150); attempt++) {
+    let result;
+    try { result = await checkPublication(slug, releaseId, jobId); } catch { /* A transient status failure is not a failed job. */ }
+    if (result?.published && result.app) return result;
+    if (result?.job?.state === "failed") throw new AdminAppRequestError(result.job.error || "Publishing failed. Retry with the same upload.", result.job.errorStatus || 503);
+    await (options.wait || (() => new Promise<void>(resolve => setTimeout(resolve, 2000))))();
+  }
+  throw new AdminAppRequestError("Publishing is still unconfirmed. Keep this page open and use Check publish status. Your uploaded APK is still selected.", 503);
+}
+
+export async function publishWithConfirmation(body: Record<string, unknown>, onChecking: (jobId?: string) => void = () => {}) {
+  let result;
+  try { result = await adminAppApi("/api/admin/apps", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
   catch (error) {
     if (!uncertainPublish(error)) throw error;
     onChecking();
@@ -32,4 +45,9 @@ export async function publishWithConfirmation(body: Record<string, unknown>, onC
     } catch { /* An unavailable status endpoint cannot confirm success or failure. */ }
     throw new AdminAppRequestError("The server has not confirmed publication. Your uploaded APK is still selected. Check publish status, or retry Publish using the same upload; it will not create a duplicate release.", 503);
   }
+  if (result.pending && result.jobId) {
+    onChecking(result.jobId);
+    return waitForPublication(String(body.slug), String(body.uploadId), result.jobId);
+  }
+  return result;
 }
