@@ -22,6 +22,7 @@ import { motion } from "framer-motion";
 import { type MobileAppProject } from "@/data/portfolio";
 import { useMobileApps } from "@/components/app-catalog-provider";
 import { cn, formatBytes } from "@/lib/utils";
+import { AppScreenPreview } from "@/components/app-screen-preview";
 import { PhoneMockup } from "@/components/device-mockups";
 import { ShareButton } from "@/components/share-button";
 import { ApkDownloadModal } from "@/components/apk-download-modal";
@@ -202,7 +203,7 @@ export function AppDetailClient({ app }: { app: MobileAppProject }) {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="lg:col-span-5"
             >
-              <PhoneMockup app={app} />
+              {app.screenshots.length ? <AppScreenPreview key={app.slug} app={app} /> : <PhoneMockup app={app} />}
             </motion.div>
           </section>
 
