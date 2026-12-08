@@ -358,7 +358,7 @@ export const mobileApps: MobileAppProject[] = [
       "Easy expense splitting",
       "Individual contribution calculations",
     ],
-    icon: "/icons/room-mate.png",
+    icon: "/icons/room-mate-launcher.png",
     apkPath: "/apps/room-mate.apk",
     apkFileName: "Room-Mate-v1.0.apk",
     version: "1.0",
