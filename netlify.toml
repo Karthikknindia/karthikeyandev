@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Public owner/repository name; APK_GITHUB_TOKEN and admin secrets stay scanned.
+  SECRETS_SCAN_OMIT_KEYS = "APK_GITHUB_REPOSITORY"
 
 [[headers]]
   for = "/apps/*.apk"

@@ -140,6 +140,8 @@ The bundled APK files range from **26.3 MB to 36.8 MB** (~131.6 MiB / ~138 MB to
 
 The configured release repository is [Karthikknindia/appReleases](https://github.com/Karthikknindia/appReleases). Keep it public and ensure it has at least one commit (add a README if it is empty).
 
+`APK_GITHUB_REPOSITORY` is a public repository identifier, not a credential. If it is marked secret in Netlify, the scanner can flag its intentional appearances in documentation and code. `netlify.toml` excludes only that key with `SECRETS_SCAN_OMIT_KEYS=APK_GITHUB_REPOSITORY`. The GitHub token and admin credentials remain scanned. If the dashboard needs the same setting, add it with Builds scope, then retry deployment; do not disable secret scanning globally.
+
 1. Create a [fine-grained GitHub personal access token](https://github.com/settings/personal-access-tokens/new). Select resource owner **Karthikknindia**, **Only select repositories > appReleases**, and repository permission **Contents: Read and write**. No access to the website source repository is needed. Renew the token before its expiration.
 2. In Netlify, add these variables with **Functions** scope for the **Production** deploy context:
 
